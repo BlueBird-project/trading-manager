@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-from tm.models.market import EnergyMarket
+from tm.models.market import EnergyMarket, MarketOffer
 from tm.models.market_offer import EnergyMarketOfferInfo, RangeInfo, EnergyMarketOfferDAO, EnergyMarketOffer
 from tm.utils import TimeSpan
 
@@ -33,9 +33,9 @@ def list_current_offer(market_id: Optional[int], granularity: Optional[int] = No
     return dao_manager.offer_dao.list_current_market_offer(market_id=market_id, isp_unit=granularity)
 
 
-def get_offer(offer_id: int) -> List[EnergyMarketOfferDAO]:
+def get_offer(asset_uri: Optional[str]) -> List[MarketOffer]:
     from tm.core.db.postgresql import dao_manager
-    return dao_manager.offer_dao.get_market_offer(offer_id=offer_id)
+    return dao_manager.offer_dao.get_current_asset_offer(asset_uri=asset_uri)
 
 
 def get_range(min_value: Optional[float] = None, max_value: Optional[float] = None) -> Optional[RangeInfo]:

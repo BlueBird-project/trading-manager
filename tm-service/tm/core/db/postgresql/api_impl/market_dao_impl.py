@@ -25,7 +25,11 @@ class MarketQueries:
      "isp_unit", "isp_len", "update_ts", "ext") 
      VALUES (:market_uri,:market_name,:market_type, :market_description, :market_location,:subscribe,
      :isp_unit,:isp_len,extract(epoch from now()) * 1000,:ext)
-   
+    ON CONFLICT ("market_uri" ) DO UPDATE
+    SET update_ts = extract(epoch from now()) * 1000, market_name=EXCLUDED.market_name , 
+     market_type=EXCLUDED.market_type ,  market_description=EXCLUDED.market_description ,
+       market_location=EXCLUDED.market_location , isp_unit=EXCLUDED.isp_unit , 
+        isp_len=EXCLUDED.isp_len ,  ext=EXCLUDED.ext  
         """
     # ON CONFLICT ("market_uri" ) DO UPDATE
     # SET update_ts = extract(epoch from now()) * 1000, date_str= EXCLUDED.date_str,
@@ -52,6 +56,15 @@ class MarketAPIImpl(MarketAPI):
             market.market_id = inserted_id
             return market
 
+    def update_market(self, market: EnergyMarket) -> EnergyMarket:
+        with ConnectionWrapper() as conn:
+            inserted_id = conn.insert(q=self.queries.INSERT_MARKET, args=vars(market),
+                                      return_id_col="market_id")
+            if inserted_id is None:
+                raise ValueError(f"Market not saved: {market.__dict__}")
+            assert market.market_id == inserted_id
+            return market
+
     def list_market(self) -> List[EnergyMarket]:
         with ConnectionWrapper() as conn:
             args = {}
@@ -69,6 +82,7 @@ class MarketAPIImpl(MarketAPI):
             args = {"market_uri": market_uri}
             market = conn.get(q=self.queries.SELECT_MARKET_BY_URI, args=args, obj_type=EnergyMarket)
             return market
+
     def get_market_by_id(self, market_id: int) -> Optional[EnergyMarket]:
         with ConnectionWrapper() as conn:
             args = {"market_id": market_id}

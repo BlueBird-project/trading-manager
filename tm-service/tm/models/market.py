@@ -1,6 +1,9 @@
-from typing import Optional
+from dataclasses import dataclass
+from typing import Optional, Any
 
+from ke_client.utils import time_utils, to_json
 from pydantic import BaseModel
+from rdflib import URIRef
 
 
 class EnergyMarket(BaseModel):
@@ -23,3 +26,16 @@ class LastOfferTS(BaseModel):
     subscribe: Optional[int]
     ts: Optional[int]
 
+
+@dataclass
+class MarketOffer:
+    market_id: int
+    ts: int
+    asset_manager_uri: str
+    offer: str
+
+    @staticmethod
+    def init(market_id: int, asset_uri: URIRef, offer: Any, ts: Optional[int]) -> 'MarketOffer':
+        if ts is None:
+            ts = time_utils.current_timestamp()
+        return MarketOffer(market_id=market_id, asset_manager_uri=asset_uri, ts=ts, offer=to_json(offer))

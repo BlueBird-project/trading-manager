@@ -185,7 +185,7 @@ NULLS NOT DISTINCT;
 CREATE UNIQUE INDEX ${table_prefix}offer_details_offer_uri ON public.${table_prefix}offer_details USING btree (offer_uri);
 
 
-CREATE TABLE "demo_tm_ke_capacity_notification" (
+CREATE TABLE "${table_prefix}ke_capacity_notification" (
   "asset_manager_uri" character varying(250) NOT NULL,
   "flex_instruction_uri" character varying(250) NOT NULL,
   "flex_profile_uri" character varying(250) NOT NULL,
@@ -196,10 +196,22 @@ CREATE TABLE "demo_tm_ke_capacity_notification" (
   "update_ts" bigint NOT NULL
 );
 
-ALTER TABLE "demo_tm_ke_capacity_notification"
-ADD CONSTRAINT "demo_tm_ke_capacity_notification_asset_manager_uri_ts" PRIMARY KEY ("asset_manager_uri", "ts");
-CREATE INDEX "demo_tm_ke_capacity_notification_ts" ON "demo_tm_ke_capacity_notification" ("ts");
+ALTER TABLE "${table_prefix}ke_capacity_notification"
+ADD CONSTRAINT "${table_prefix}ke_capacity_notification_asset_manager_uri_ts" PRIMARY KEY ("asset_manager_uri", "ts");
+CREATE INDEX "${table_prefix}ke_capacity_notification_ts" ON "${table_prefix}ke_capacity_notification" ("ts");
 
+CREATE TABLE "${table_prefix}asset_market_offer" (
+  "market_id" bigint NOT NULL,
+  "ts" bigint NOT NULL,
+  "asset_manager_uri" character varying(250) NOT NULL,
+  "offer" character varying(10000)
+  );
+ALTER TABLE "${table_prefix}asset_market_offer" ADD CONSTRAINT
+"${table_prefix}asset_market_offer_asset_manager_uri_ts" PRIMARY KEY ("asset_manager_uri", "ts");
+CREATE INDEX "${table_prefix}asset_market_offer_ts" ON "${table_prefix}asset_market_offer" ("ts");
+CREATE INDEX "${table_prefix}asset_market_offer_market_id" ON "${table_prefix}asset_market_offer" ("market_id");
+ALTER TABLE ONLY "public"."${table_prefix}market_offer" ADD CONSTRAINT
+"${table_prefix}asset_market_offer_market_id_fkey" FOREIGN KEY (market_id) REFERENCES ${table_prefix}market_details(market_id) ON UPDATE CASCADE ON DELETE CASCADE NOT DEFERRABLE;
 
 ALTER TABLE ONLY "public"."${table_prefix}forecast_details" ADD CONSTRAINT "${table_prefix}forecast_details_model_id_fkey" FOREIGN KEY (model_id) REFERENCES ${table_prefix}forecast_model(model_id) ON UPDATE RESTRICT ON DELETE RESTRICT NOT DEFERRABLE;
 ALTER TABLE ONLY "public"."${table_prefix}forecast_details" ADD CONSTRAINT "${table_prefix}forecast_details_offer_id_fkey" FOREIGN KEY (offer_id) REFERENCES ${table_prefix}offer_details(offer_id) ON UPDATE RESTRICT ON DELETE RESTRICT NOT DEFERRABLE;

@@ -13,6 +13,9 @@ class MarketAPI(DAO):
     @abstractmethod
     def save_market(self, market: EnergyMarket) -> EnergyMarket:
         pass
+    @abstractmethod
+    def update_market(self, market: EnergyMarket) -> EnergyMarket:
+        pass
 
     @abstractmethod
     def list_market(self, ) -> List[EnergyMarket]:

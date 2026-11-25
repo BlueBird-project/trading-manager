@@ -3,6 +3,7 @@ from typing import List, Optional, Dict
 
 from effi_onto_tools.db.dao import DAO
 
+from tm.models.market import MarketOffer
 from tm.models.market_offer import EnergyMarketOfferInfo, RangeInfo, EnergyMarketOfferDAO, EnergyMarketOffer
 from tm.utils import TimeSpan
 
@@ -63,4 +64,12 @@ class MarketOfferAPI(DAO):
 
     @abstractmethod
     def get_market_offer(self, offer_id: int) -> List[EnergyMarketOfferDAO]:
+        pass
+
+    @abstractmethod
+    def add_asset_offer(self, market_offer: MarketOffer, ) -> Optional[MarketOffer]:
+        pass
+
+    @abstractmethod
+    def get_current_asset_offer(self, asset_uri: Optional[str] = None) -> List[MarketOffer]:
         pass

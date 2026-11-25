@@ -3,6 +3,8 @@ from typing import List, Optional, Dict
 from effi_onto_tools.db.postgresql.connection_wrapper import ConnectionWrapper
 
 from tm.core.db.api.market_offer_dao import MarketOfferAPI
+from tm.core.db.postgresql.api_impl import QueryObject
+from tm.models.market import MarketOffer
 from tm.models.market_offer import EnergyMarketOfferInfo, RangeInfo, EnergyMarketOfferDAO, EnergyMarketOffer
 from tm.utils import TimeSpan
 
@@ -92,10 +94,27 @@ class MarketOfferQueries:
     DELETE_MARKET_OFFER = """ DELETE FROM "${table_prefix}market_offer"  WHERE offer_id=:offer_id  """
 
 
+class AssetMarketOfferQueries(QueryObject):
+    __PROJECTION__ = """   ${table_alias}."market_id",  ${table_alias}."asset_manager_uri",   ${table_alias}."ts",
+    ${table_alias}."offer" """
+    __TABLE_NAME__ = "asset_market_offer"
+    # LIST = """SELECT ${projection}  FROM "${table_prefix}${table_name}" as ${table_alias} """
+    SELECT_CURRENT_MARKET = """SELECT ${projection}  FROM "${table_prefix}${table_name} as ${table_alias}"
+    JOIN ( SELECT max(ts) as max_ts , "asset_manager_uri" FROM "${table_prefix}${table_name} 
+          WHERE COALESCE(asset_manager_uri = :asset_manager_uri, TRUE) GROUP BY  "asset_manager_uri"   " 
+    ) _t on _t.max_ts= ${table_alias}.ts AND _t.asset_manager_uri = ${table_alias}.asset_manager_uri 
+        """
+
+    INSERT = """INSERT INTO "${table_prefix}${table_name}"
+         (  "market_id","asset_manager_uri","ts","offer"  )
+         VALUES (:market_id, :asset_manager_uri, :ts, :offer) """
+
+
 class MarketOfferAPIImpl(MarketOfferAPI):
     def __init__(self, table_prefix: str):
         super(MarketOfferAPI, self).__init__(table_prefix=table_prefix)
         self.queries: MarketOfferQueries = self.build_queries(MarketOfferQueries)
+        self.asset_offer_queries: AssetMarketOfferQueries = AssetMarketOfferQueries.build(table_prefix=table_prefix)
 
     def register_offer(self, market_offer: EnergyMarketOfferInfo) -> EnergyMarketOfferInfo:
         with ConnectionWrapper() as conn:
@@ -183,15 +202,29 @@ class MarketOfferAPIImpl(MarketOfferAPI):
             return offers
 
     def list_current_market_offer(self, market_id: Optional[int] = None, isp_unit: Optional[int] = None,
-                                  sequence: Optional[str] = None)    -> List[EnergyMarketOffer]:
+                                  sequence: Optional[str] = None) -> List[EnergyMarketOffer]:
         with ConnectionWrapper() as conn:
-            args = {"isp_unit": isp_unit, "market_id": market_id,"sequence": sequence}
+            args = {"isp_unit": isp_unit, "market_id": market_id, "sequence": sequence}
             offers = conn.select(q=self.queries.LIST_CURRENT_MARKET_OFFER, args=args, obj_type=EnergyMarketOffer)
 
             return offers
 
-    def get_market_offer(self, offer_id: int) -> List[EnergyMarketOfferDAO]:
+    def get_market_offer(self, market_offer: int) -> List[EnergyMarketOfferDAO]:
         with ConnectionWrapper() as conn:
-            args = {"offer_id": offer_id}
+            args = {"offer_id": market_offer}
             offer = conn.select(q=self.queries.GET_MARKET_OFFER_BY_OFFER_ID, args=args, obj_type=EnergyMarketOfferDAO)
             return offer
+
+    def add_asset_offer(self, market_offer: MarketOffer, ) -> Optional[MarketOffer]:
+        with ConnectionWrapper() as conn:
+            insert_count = conn.insert(q=self.asset_offer_queries.INSERT, args=vars(market_offer))
+            if insert_count > 0:
+                return market_offer
+            return None
+
+    def get_current_asset_offer(self, asset_uri: Optional[str] = None) -> List[MarketOffer]:
+        with ConnectionWrapper() as conn:
+            res = conn.select(q=self.asset_offer_queries.SELECT_CURRENT_MARKET, args={"asset_manager_uri": asset_uri},
+                              obj_type=MarketOffer)
+
+            return res

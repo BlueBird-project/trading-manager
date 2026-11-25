@@ -13,19 +13,24 @@ from tm.utils import isp_unit_to_ms
 
 
 def save_markets(market_bindings: List[EnergyMarketBindings], subscribe: bool = False):
+    # todo: move to geeral save market module not only dam markets
     from tm.core.db.postgresql import dao_manager
     for binding in market_bindings:
         market = EnergyMarket(market_location=binding.country_name, **vars(binding))
 
         db_market = dao_manager.market_api.get_market(binding.market_uri)
         if db_market is None:
+            logging.info(f"Processing market: {binding.market_uri}")
             market.market_type = market.market_type.replace(UBFLEX_MARKET_BASE, "")
             market.market_name = market.market_type + ":" + market.market_location
             market.subscribe = subscribe
             dao_manager.market_api.save_market(market)
         else:
-            #         TODO:  update on duplicate ?
-            logging.info(f"Market is registered: {binding.market_uri}")
+            logging.info(f"Processing market: {binding.market_uri}/{db_market.market_id}")
+            if db_market.market_type != market.market_type:
+                logging.error("Can't update market type. Arrived market object under known uri has different type")
+                # todo: logerror to db
+            dao_manager.market_api.update_market(market=market)
             dao_manager.market_api.set_subscribe(db_market.market_id, subscribe)
 
 

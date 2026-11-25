@@ -12,8 +12,8 @@ class KEFlexOffer(BindingsBase):
     flex_request: URIRef
     asset_manager: URIRef
     flex_profile: URIRef
-    profile_price: Optional[URIRef]=None
-    price: OptionalLiteral=None
+    profile_price: Optional[URIRef] = None
+    price: OptionalLiteral = None
     dp: URIRef
     ts: Literal
     dpr: URIRef
@@ -23,7 +23,6 @@ class KEFlexOffer(BindingsBase):
     def ts_ms(self) -> int:
         return time_utils.xsd_to_ts(self.ts)
 
-
     # def rdf_parse(self) -> FlexOffer:
     #     return FlexOffer(
     #         flex_request_uri=self.flex_request.n3(), asset_manager_uri=self.asset_manager.n3(),
@@ -32,15 +31,14 @@ class KEFlexOffer(BindingsBase):
     #         ts=time_utils.xsd_to_ts(self.ts), flex_value=self.convert_value(self.value, float))
 
 
-
 @ki_object("price-offer")
 class KEFlexPriceOffer(BindingsBase):
     market: URIRef
     flex_request: URIRef
     flex_profile: URIRef
     asset_manager: URIRef
-    profile_price: URIRef
-    price: Literal
+    profile_price: Optional[URIRef] = None
+    price: OptionalLiteral = None
     flex_dp: URIRef
     flex_dpr: URIRef
     ts: Literal

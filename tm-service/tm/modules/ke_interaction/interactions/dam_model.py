@@ -15,6 +15,7 @@ from tm.utils import TimeSpan
 UBFLEX_MARKET_BASE = "https://ubflex.bluebird.eu/market/"
 DAYAHEAD_MARKET_TYPE = URIRef(value="DayAheadMarket", base=UBFLEX_MARKET_BASE)
 INTRADAY_MARKET_TYPE = URIRef(value="IntradayMarket", base=UBFLEX_MARKET_BASE)
+CAPACITY_MARKET_TYPE = URIRef(value="CapacityMarket", base=UBFLEX_MARKET_BASE)
 
 
 class MarketTypeValue(BaseModel):
@@ -26,6 +27,7 @@ class MarketTypeValue(BaseModel):
 class MarketType(BaseEnum["MarketTypeValue"]):
     DAY_AHEAD = EnumItem(MarketTypeValue(name="DayAheadMarket", uri_ref=DAYAHEAD_MARKET_TYPE), alias="DayAheadMarket")
     INTRADAY = EnumItem(MarketTypeValue(name="IntradayMarket", uri_ref=INTRADAY_MARKET_TYPE), alias="IntradayMarket")
+    CAPACITY = EnumItem(MarketTypeValue(name="CapacityMarket", uri_ref=CAPACITY_MARKET_TYPE), alias="CapacityMarket")
 
 
 @ki_object("market")

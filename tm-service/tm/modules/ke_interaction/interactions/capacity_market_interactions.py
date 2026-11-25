@@ -2,9 +2,9 @@ from threading import Thread
 from typing import List
 
 from ke_client import KIHolder
-from ke_client.ki_model import KIPostResponse
+from ke_client.ki_model import KIPostResponse, KIAskResponse
 
-from tm.modules.ke_interaction.interactions.capacity_market_model import   KEFlexOffer
+from tm.modules.ke_interaction.interactions.capacity_market_model import KEFlexOffer, KEFlexPriceOffer
 from tm.modules.ke_interaction.interactions.capacity_market_notification_model import KECapacityNotification
 
 ki = KIHolder()
@@ -26,15 +26,37 @@ def _on_notification(ki_id: str, bindings: List[KECapacityNotification]):
     return []
 
 
+@ki.post("price-offer")
+def _post_prices_offers(price_offer: List[KEFlexPriceOffer]) -> List[KEFlexPriceOffer]:
+    print(f"post price offer {price_offer}")
+    return price_offer
+
+@ki.answer("price-offer")
+def _post_prices_offers(price_offer: List[KEFlexPriceOffer]) -> List[KEFlexPriceOffer]:
+    todo
+    return price_offer
+
+
 @ki.react("flex-offer")
 def _on_flex_offer(kb_id, bindings: List[KEFlexOffer]) -> List:
     from tm.modules.ke_interaction.service.capacity_market_service import process_flex_offers
     print(f"todo process offer{bindings}")
 
     def _t():
-        process_flex_offers(offers=bindings)
+        price_offer = process_flex_offers(offers=bindings)
+        _post_prices_offers(price_offer=price_offer)
 
     # todo use job scheduler
     t = Thread(target=_t)
     t.start()
     return []
+
+
+@ki.ask("flex-offer")
+def _ask_flex_offer():
+    return []
+
+
+async def get_flex_offer() -> List[KEFlexOffer]:
+    resp: KIAskResponse = _ask_flex_offer()
+    return [KEFlexOffer(**b) for b in resp.binding_set]

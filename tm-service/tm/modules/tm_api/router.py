@@ -2,7 +2,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter
 
-from tm.models.market import EnergyMarket
+from tm.models.market import EnergyMarket, MarketOffer
 from tm.models.market_offer import RangeInfo, EnergyMarketOfferDAO, EnergyMarketOffer, \
     EnergyMarketOfferInfoResponse
 from tm.utils import TimeSpan

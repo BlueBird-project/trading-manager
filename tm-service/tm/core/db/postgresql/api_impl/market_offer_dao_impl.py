@@ -209,9 +209,9 @@ class MarketOfferAPIImpl(MarketOfferAPI):
 
             return offers
 
-    def get_market_offer(self, market_offer: int) -> List[EnergyMarketOfferDAO]:
+    def get_market_offer(self, offer_id: int) -> List[EnergyMarketOfferDAO]:
         with ConnectionWrapper() as conn:
-            args = {"offer_id": market_offer}
+            args = {"offer_id": offer_id}
             offer = conn.select(q=self.queries.GET_MARKET_OFFER_BY_OFFER_ID, args=args, obj_type=EnergyMarketOfferDAO)
             return offer
 

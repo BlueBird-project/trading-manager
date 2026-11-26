@@ -98,3 +98,17 @@ async def tou_offer_info() -> list[Dict]:
     from tm.modules.ke_interaction.interactions.client import ki_client
     info_resp = get_range_tou_filtered(binding_query=[info_q], kb_id=ki_client.kb_id)
     return [{**vars(i)} for i in info_resp]
+
+
+@ki_router.get("/capacity_market/current_flex_offer", description="get current flexibility offer")
+async def get_current_flex_offer():
+    from tm.modules.ke_interaction.interactions.capacity_market_interactions import get_flex_offer
+    return [{**vars(o)} for o in await get_flex_offer()]
+
+
+@ki_router.get("/capacity_market/current_price_offer", description="get current price offer")
+async def get_current_price_offer():
+    from tm.modules.ke_interaction.interactions.capacity_market_interactions import get_flex_offer
+    flex_offer = await get_flex_offer()
+    from tm.modules.ke_interaction.service.capacity_market_service import process_flex_offers
+    return [{**vars(o)} for o in process_flex_offers(offers=flex_offer)]

@@ -210,7 +210,7 @@ ALTER TABLE "${table_prefix}asset_market_offer" ADD CONSTRAINT
 "${table_prefix}asset_market_offer_asset_manager_uri_ts" PRIMARY KEY ("asset_manager_uri", "ts");
 CREATE INDEX "${table_prefix}asset_market_offer_ts" ON "${table_prefix}asset_market_offer" ("ts");
 CREATE INDEX "${table_prefix}asset_market_offer_market_id" ON "${table_prefix}asset_market_offer" ("market_id");
-ALTER TABLE ONLY "public"."${table_prefix}market_offer" ADD CONSTRAINT
+ALTER TABLE ONLY "public"."${table_prefix}asset_market_offer" ADD CONSTRAINT
 "${table_prefix}asset_market_offer_market_id_fkey" FOREIGN KEY (market_id) REFERENCES ${table_prefix}market_details(market_id) ON UPDATE CASCADE ON DELETE CASCADE NOT DEFERRABLE;
 
 ALTER TABLE ONLY "public"."${table_prefix}forecast_details" ADD CONSTRAINT "${table_prefix}forecast_details_model_id_fkey" FOREIGN KEY (model_id) REFERENCES ${table_prefix}forecast_model(model_id) ON UPDATE RESTRICT ON DELETE RESTRICT NOT DEFERRABLE;

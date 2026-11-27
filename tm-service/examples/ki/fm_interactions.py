@@ -98,7 +98,7 @@ def on_fm_request(ki_id: str, bindings: List[FMPntQuery]):
             accu.append(FMPnt(ts_uri=ts_uri, dp=dp_uri.uri_ref, ts=Literal(time_utils.xsd_from_ts(cur_ts)),
                               dpr=dp_uri.append_ref("/dpr"), value=random.random() * 200 + 50))
 
-        print(accu)
+        # print(accu)
         return accu
     return []
 

@@ -12,7 +12,7 @@ ki = KIHolder()
 
 @ki.react("flex-demand")
 def _on_notification(ki_id: str, bindings: List[KECapacityNotification]):
-    print(f"On demand {bindings}")
+    print(f"On flex demand {bindings}")
     from tm.core.db.postgresql import dao_manager
     for b in bindings:
         from tm.models.capacity_market import CapacityNotification
@@ -28,13 +28,16 @@ def _on_notification(ki_id: str, bindings: List[KECapacityNotification]):
 
 @ki.post("price-offer")
 def _post_prices_offers(price_offer: List[KEFlexPriceOffer]) -> List[KEFlexPriceOffer]:
-    print(f"post price offer {price_offer}")
+    print(f"post price offer  ")
+    # print(f"post price offer {price_offer}")
     return price_offer
 
+
 @ki.answer("price-offer")
-def _post_prices_offers(price_offer: List[KEFlexPriceOffer]) -> List[KEFlexPriceOffer]:
-    todo
-    return price_offer
+def _on_price_offers(kb_id, bindings: List) -> List[KEFlexPriceOffer]:
+    # todo:
+    print(f"_on_price_offers: {kb_id}")
+    return []
 
 
 @ki.react("flex-offer")
@@ -52,10 +55,10 @@ def _on_flex_offer(kb_id, bindings: List[KEFlexOffer]) -> List:
     return []
 
 
-@ki.ask("flex-offer")
-def _ask_flex_offer():
-    return []
-
+# @ki.ask("flex-offer")
+# def _ask_flex_offer():
+#     return []
+#
 
 async def get_flex_offer() -> List[KEFlexOffer]:
     resp: KIAskResponse = _ask_flex_offer()

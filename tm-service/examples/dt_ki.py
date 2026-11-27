@@ -33,7 +33,7 @@ def get_tm():
     tm_info_list = find_tm()
     if len(tm_info_list) < 1:
         print("Error: no tm")
-        sleep(10)
+        sleep(15)
     else:
         # choose first observed market
         _tm = tm_info_list[0]
@@ -76,7 +76,7 @@ if __name__ == "__main__" and app_settings:
             tm_info = get_tm()
         except Exception as ex:
             print(f"can't get TM :{ex}({client.state()}) ")
-            sleep(5)
+            sleep(15)
 
     print(f"Observed TM : {tm_info}")
     ################################################
@@ -96,10 +96,10 @@ if __name__ == "__main__" and app_settings:
             if len(dt_info_ack) > 0:
                 success = True
             else:
-                sleep(30)
+                sleep(60)
         except Exception as ex:
             print(f"can't publish DT info :{ex} ({client.state()}) ")
-            sleep(5)
+            sleep(15)
 
     ################################################
     ################################################
@@ -136,7 +136,7 @@ if __name__ == "__main__" and app_settings:
                 else:
                     print("ack: " + str(len(ts_ack)))
 
-            sleep(240)
+            sleep(300)
         except Exception as ex:
             print(f"Some issue occurred: {ex} ( {client.state()})")
-            sleep(35)
+            sleep(60)

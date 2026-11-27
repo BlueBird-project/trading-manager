@@ -49,4 +49,3 @@
         #         offers = r
         #     except Exception as ex:
         #         print(ex)
-        print("ddddddddddd")

@@ -24,7 +24,7 @@ def process_flex_offers(offers: List[KEFlexOffer]) -> List[KEFlexPriceOffer]:
         for offer in offers:
             market = dao_manager.market_api.get_market(market_uri=offer.market.n3())
             if market is None:
-                market = EnergyMarket(market_uri=offer.market.n3(), market_type=MarketType.CAPACITY)
+                market = EnergyMarket(market_uri=offer.market.n3(),market_name=offer.market.n3(), market_type=MarketType.CAPACITY.value.name)
                 market = dao_manager.market_api.save_market(market=market)
             price = get_price()
             price_offer = KEFlexPriceOffer(

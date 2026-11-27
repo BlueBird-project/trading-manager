@@ -64,7 +64,7 @@ def process_forecast_info(bindings: List[DTTSInfo]) -> List[DTForecastInfoDAO]:
 
         db_ts = dao_manager.forecast_api.get_by_uri(forecast_uri=b.ts_uri)
         if db_ts is not None:
-            print(f"Forecast {b.ts_uri} have already been added")
+            # print(f"Forecast {b.ts_uri} have already been added")
             logging.info(f"Forecast {b.ts_uri} have already been added")
             #     TODO: update current instance in Db?
             added_ts.append(db_ts)

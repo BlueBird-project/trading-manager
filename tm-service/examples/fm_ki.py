@@ -82,7 +82,7 @@ if __name__ == "__main__" and app_settings:
             tm_agent = get_tm()
         except Exception as ex:
             print(f"can't get TM :{ex} ({client.state()} ")
-            sleep(5)
+            sleep(15)
     print(f"Observed TM : {tm_agent}")
     while True:
         try:
@@ -106,7 +106,7 @@ if __name__ == "__main__" and app_settings:
                     print(f"price response = {len(prices)}: {prices[0]}")
                 else:
                     print(f"empty price response")
-            sleep(15)
+            sleep(30)
             ###########################
             print(f"Evaluate power plan")
             # get prices for power demand
@@ -117,7 +117,7 @@ if __name__ == "__main__" and app_settings:
             else:
                 print(f"empty response")
             # print(response)
-            sleep(120)
+            sleep(300)
         except Exception as ex:
             print(f"Some issue occurred: {ex} ({client.state()})")
-            sleep(15)
+            sleep(60)

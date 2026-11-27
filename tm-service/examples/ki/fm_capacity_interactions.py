@@ -92,11 +92,9 @@ def _send_flexibility(flex_value: float) -> List[KEFlexOffer]:
 
 
 @fm_ki.answer("flex-offer")
-def _send_flexibility() -> List[KEFlexOffer]:
+def _on_flex_offer_request(ki_id,bindings) -> List[KEFlexOffer]:
     global flex_offer
-    todo
-    implement
-    ASK in TM
+
     return [flex_offer]
 
 

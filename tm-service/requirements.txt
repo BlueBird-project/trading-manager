@@ -26,5 +26,5 @@ effi_onto_tools==0.19.16
  
 git+https://github.com/BlueBird-project/ke-pyclient.git@dev
 git+https://github.com/BlueBird-project/UBFlex.git@pyubflex_0.5#subdirectory=ontology/PyUBFlex
-ke_client==0.32.6
+ke_client==0.32.8
 ubflex==0.5

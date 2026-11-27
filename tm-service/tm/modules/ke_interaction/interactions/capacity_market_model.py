@@ -10,6 +10,7 @@ from ke_client.utils import time_utils
 class KEFlexOffer(BindingsBase):
     market: URIRef
     flex_request: URIRef
+    flex_offer:URIRef
     asset_manager: URIRef
     flex_profile: URIRef
     profile_price: Optional[URIRef] = None
@@ -35,6 +36,7 @@ class KEFlexOffer(BindingsBase):
 class KEFlexPriceOffer(BindingsBase):
     market: URIRef
     flex_request: URIRef
+    flex_offer: URIRef
     flex_profile: URIRef
     asset_manager: URIRef
     profile_price: Optional[URIRef] = None

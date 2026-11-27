@@ -21,6 +21,7 @@ from examples.ki.fm_model import TOUPrice, TOUPriceQuery, \
 def _get_tou_price(tou_list: List[TOUPriceInfoFiltered], tm_uri: URIRef):
     ask_bindings = [TOUPriceQuery(tou_uri=tou.tou_uri, tm_uri=tm_uri, ts_type=tou.ts_type) for tou in tou_list]
     # return graph pattern bindings to the knowledge engine interaction wrapper
+    print(f"tou-price: query: {tou_list}")
     return ask_bindings
 
 

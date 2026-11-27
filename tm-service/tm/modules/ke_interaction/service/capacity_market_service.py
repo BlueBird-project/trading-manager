@@ -1,3 +1,4 @@
+import random
 from collections import defaultdict
 from typing import List, Dict
 
@@ -11,10 +12,10 @@ from tm.modules.ke_interaction.interactions.dam_model import MarketType
 
 def get_price():
     #     TODO: get price from dt
-    return 10.0
+    return 10.0 + random.random()*10
 
 
-def process_flex_offers(offers: List[KEFlexOffer]) -> List[KEFlexPriceOffer]:
+def process_flex_offers(offers: List[KEFlexOffer], kb_id) -> List[KEFlexPriceOffer]:
     from tm.core.db.postgresql import dao_manager
     grouped_offers: Dict[str, List[KEFlexOffer]] = defaultdict(list)
     prices_offers: List[KEFlexPriceOffer] = []
@@ -24,11 +25,14 @@ def process_flex_offers(offers: List[KEFlexOffer]) -> List[KEFlexPriceOffer]:
         for offer in offers:
             market = dao_manager.market_api.get_market(market_uri=offer.market.n3())
             if market is None:
-                market = EnergyMarket(market_uri=offer.market.n3(),market_name=offer.market.n3(), market_type=MarketType.CAPACITY.value.name)
+                market = EnergyMarket(market_uri=offer.market.n3(), market_name=offer.market.n3(),
+                                      market_type=MarketType.CAPACITY.value.name)
                 market = dao_manager.market_api.save_market(market=market)
+            flex_offer = SplitURIBase.uri_append_ref(URIRef(kb_id), "offer")
             price = get_price()
+            d = {**vars(offer), "flex_offer": flex_offer}
             price_offer = KEFlexPriceOffer(
-                **vars(offer), flex_dp=offer.dp, flex_dpr=offer.dpr, flex_value=offer.value,
+                **d, flex_dp=offer.dp, flex_dpr=offer.dpr, flex_value=offer.value,
                 price_dp=SplitURIBase.uri_append_ref(offer.flex_profile, "price_dp"),
                 price_dpr=SplitURIBase.uri_append_ref(offer.flex_profile, "price_dpr"),
                 price_value=Literal(price)

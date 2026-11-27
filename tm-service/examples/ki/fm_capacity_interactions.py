@@ -80,9 +80,11 @@ def _send_flexibility(flex_value: float) -> List[KEFlexOffer]:
     global flex_offer
     print(f"_send_flexibility {flex_value}")
     flex_profile = SplitURIBase.uri_append_ref(URIRef(fm_ki.get_kb_id()), "profile")
+    flex_offer = SplitURIBase.uri_append_ref(URIRef(fm_ki.get_kb_id()), "offer")
     flex_offer = KEFlexOffer(
         market=flex_request.market, flex_request=flex_request.flex_request, asset_manager=URIRef(fm_ki.get_kb_id()),
         flex_profile=flex_profile,
+        flex_offer=flex_offer,
         profile_price=rdf_nil, price=Literal(0.0),
         dp=SplitURIBase.uri_append_ref(str(flex_profile), "dp"),
         dpr=SplitURIBase.uri_append_ref(flex_profile, "dpr"),
@@ -122,7 +124,7 @@ def handle_request(bindings: List[KEFlexRequest]):
     flex_request = bindings[0]
     print("get list of dates")
     resp: KIAskResponse = _get_required_days()
-
+    print(f"baseline response from {[ei.knowledgeBaseId for ei in resp.exchangeInfo]}")
     baseline_dates: List[BaselineDateResponse] = [BaselineDateResponse(**b) for b in resp.binding_set]
     print(f"get baseline (ref profile) {baseline_dates}")
     resp: KIPostResponse = _get_baseline(baseline_dates=baseline_dates)

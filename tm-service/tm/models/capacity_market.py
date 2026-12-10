@@ -9,7 +9,7 @@ from rdflib import URIRef
 class CapacityNotification:
     asset_manager_uri: str
     flex_instruction_uri: str
-    flex_offer_uri: str
+    flex_request_uri: str
     flex_profile_uri: str
     power_limit_uri: str
     ts: int

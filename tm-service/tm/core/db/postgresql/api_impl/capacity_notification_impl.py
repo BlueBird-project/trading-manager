@@ -50,17 +50,20 @@ class NotificationAPIImpl(NotificationAPI):
             notification.update_ts = update_ts
             return notification
 
-    @abstractmethod
     def get_by_uri(self, asset_manager_uri: str) -> Optional[CapacityNotification]:
         with ConnectionWrapper() as conn:
             return conn.select(q=self.queries.SELECT, args={"asset_manager_uri": asset_manager_uri},
                                obj_type=CapacityNotification)
 
-    @abstractmethod
     def get_recent(self, ) -> List[CapacityNotification]:
         with ConnectionWrapper() as conn:
             max_ts = conn.get(q=self.queries.GET_MAX_TS, args={"asset_manager_uri": None})
             if max_ts is None:
                 return []
-            return conn.select(q=self.queries.SELECT, args={"asset_manager_uri": None, "max_ts": max_ts},
+            return conn.select(q=self.queries.GET_BY_TS, args={"asset_manager_uri": None, "max_ts": max_ts},
                                obj_type=CapacityNotification)
+
+    def get_by_ts(self, asset_manager_uri: str, ts: int) -> CapacityNotification:
+        with ConnectionWrapper() as conn:
+            return conn.get(q=self.queries.GET_BY_TS, args={"asset_manager_uri": asset_manager_uri, "max_ts": ts},
+                            obj_type=CapacityNotification)

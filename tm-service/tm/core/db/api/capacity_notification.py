@@ -21,3 +21,7 @@ class NotificationAPI:
     @abstractmethod
     def get_recent(self, ) -> List[CapacityNotification]:
         pass
+
+    @abstractmethod
+    def get_by_ts(self, asset_manager_uri: str, ts: int) ->  CapacityNotification :
+        pass

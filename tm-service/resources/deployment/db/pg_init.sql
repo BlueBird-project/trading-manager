@@ -188,6 +188,7 @@ CREATE UNIQUE INDEX ${table_prefix}offer_details_offer_uri ON public.${table_pre
 CREATE TABLE "${table_prefix}ke_capacity_notification" (
   "asset_manager_uri" character varying(250) NOT NULL,
   "flex_instruction_uri" character varying(250) NOT NULL,
+  "flex_request_uri" character varying(250) NOT NULL,
   "flex_profile_uri" character varying(250) NOT NULL,
   "power_limit_uri" character varying(250) NOT NULL,
   "ts" bigint NOT NULL,

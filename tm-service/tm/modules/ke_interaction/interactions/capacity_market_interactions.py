@@ -17,12 +17,17 @@ def _on_notification(ki_id: str, bindings: List[KECapacityNotification]):
     for b in bindings:
         from tm.models.capacity_market import CapacityNotification
         notification = CapacityNotification(asset_manager_uri=b.asset_manager, flex_instruction_uri=b.flex_instruction,
-                                            flex_offer_uri=b.flex_offer, flex_profile_uri=b.flex_profile,
+                                            flex_request_uri=b.flex_request, flex_profile_uri=b.flex_profile,
                                             power_limit_uri=b.power_limit, ts=b.ts_ms,
                                             max_consumption_uri=b.max_consumption,
                                             max_consumption=b.convert_value(b.max_consumption_value, float)
                                             )
-        dao_manager.capacity_notification_api.save(notification=notification)
+        db_notification = dao_manager.capacity_notification_api.get_by_ts(
+            asset_manager_uri=notification.asset_manager_uri, ts=notification.ts)
+        if db_notification is not None:
+            assert db_notification.max_consumption == notification.max_consumption
+        else:
+            dao_manager.capacity_notification_api.save(notification=notification)
     return []
 
 
@@ -46,7 +51,7 @@ def _on_flex_offer(ki_id, bindings: List[KEFlexOffer]) -> List:
     print(f"todo process offer{bindings}")
 
     def _t():
-        price_offer = process_flex_offers(offers=bindings,kb_id=ki.get_kb_id())
+        price_offer = process_flex_offers(offers=bindings, kb_id=ki.get_kb_id())
         _post_prices_offers(price_offer=price_offer)
 
     # todo use job scheduler

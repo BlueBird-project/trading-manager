@@ -10,8 +10,8 @@ from tm.models.digital_twin import DigitalTwinDAO
 
 
 class NotificationAPIQueries(QueryObject):
-    __PROJECTION__ = """ "asset_manager_uri", "flex_instruction_uri", "flex_profile_uri", "power_limit_uri", "ts", 
-     "max_consumption_uri", "max_consumption","update_ts" """
+    __PROJECTION__ = """ "asset_manager_uri", "flex_instruction_uri","flex_request_uri", "flex_profile_uri",
+     "power_limit_uri", "ts",   "max_consumption_uri", "max_consumption","update_ts" """
     __TABLE_NAME__ = "ke_capacity_notification"
     SELECT = """SELECT ${projection}  FROM "${table_prefix}${table_name}" WHERE 
     COALESCE(asset_manager_uri = :asset_manager_uri ,TRUE)  """
@@ -23,9 +23,9 @@ class NotificationAPIQueries(QueryObject):
     asset_manager_uri = :asset_manager_uri  AND "ts" = :max_ts"""
 
     INSERT = """INSERT INTO "${table_prefix}${table_name}"
-     ("asset_manager_uri", "flex_instruction_uri", "flex_profile_uri", "power_limit_uri", 
+     ("asset_manager_uri", "flex_instruction_uri","flex_request_uri", "flex_profile_uri", "power_limit_uri", 
      "ts", "max_consumption_uri", "max_consumption","update_ts")
-     VALUES (:asset_manager_uri, :flex_instruction_uri, :flex_profile_uri,   :power_limit_uri,
+     VALUES (:asset_manager_uri, :flex_instruction_uri,:flex_request_uri, :flex_profile_uri,   :power_limit_uri,
      :ts, :max_consumption_uri, :max_consumption,  extract(epoch from now()) * 1000) """
 
 

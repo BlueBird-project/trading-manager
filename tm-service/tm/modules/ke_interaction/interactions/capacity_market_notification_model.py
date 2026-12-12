@@ -9,7 +9,7 @@ from ke_client.utils import time_utils
 class KECapacityNotification(BindingsBase):
     asset_manager: URIRef
     flex_instruction: URIRef
-    flex_offer: URIRef
+    flex_request: URIRef
     flex_profile: URIRef
     power_limit: URIRef
     ts: Literal

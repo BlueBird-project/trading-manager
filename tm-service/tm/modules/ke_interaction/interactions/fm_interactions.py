@@ -43,7 +43,6 @@ def _on_evaluate_request(ki_id, bindings: List[FMEvaluateQueryAsk]):
     return resp
 
 
-
 def request_ts_info(ts: TimeSpan) -> List[FMTSResponse]:
     # resp_bindings: KIAskResponse = _ask_request_flexibility_info(FMTSRequest(
     #     ts_interval_uri=KETimeIntervalUri(ts_from=ts.ts_from, ts_to=ts.ts_to).uri_ref,

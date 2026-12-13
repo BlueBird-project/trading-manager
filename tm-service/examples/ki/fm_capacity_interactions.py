@@ -110,6 +110,7 @@ def on_flex_request(ki_id, bindings: List[KEFlexRequest]):
 
     t = Thread(target=_handle_request)
     t.start()
+    print("on flex request 2")
     return []
 
 

@@ -1,5 +1,5 @@
 from collections import defaultdict
-from typing import List
+from typing import List, Dict
 from zoneinfo import ZoneInfo
 
 import requests
@@ -51,15 +51,15 @@ class PilotAPI:
 
         return response.json()["statistics"]
 
-    def get_power(self, ts_from: int, ts_to: int):
+    def get_power(self, ts_from: int, ts_to: int)->List[Dict]:
         statistics = self._read_data(entities=self.power_entities, ts_from=int(ts_from / 1000), ts_to=int(ts_to / 1000))
         combined = defaultdict(float)
         for entity_id, measurements in statistics.items():
             for measurement in measurements:
 
-                timestamp = datetime.fromisoformat(
-                    measurement["start"]
-                ).astimezone(self.zone_info).isoformat(timespec="seconds")
+                timestamp = int(
+                    datetime.fromisoformat(measurement["start"]).astimezone(self.zone_info).timestamp() * 1000)
+                # .isoformat(timespec="seconds")
 
                 value = measurement.get("mean")
 

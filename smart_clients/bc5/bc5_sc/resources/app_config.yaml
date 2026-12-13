@@ -5,6 +5,8 @@ service:
   name: "local-service"
 app:
   logging_conf_path: "./resources/logging.ini"
+  power_entities:
+    - "power_entity"
 db:
   db_log_query: false
   db_log_error_query: true

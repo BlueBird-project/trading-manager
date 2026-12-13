@@ -1,3 +1,4 @@
+from collections import defaultdict
 from typing import List
 from zoneinfo import ZoneInfo
 
@@ -21,7 +22,7 @@ def unix_to_ha_datetime(ts: int, tz: ZoneInfo):
     return datetime.fromtimestamp(ts, tz=tz).isoformat(timespec="seconds")
 
 
-class PilotApi:
+class PilotAPI:
     HOMEASSISTANT_URL = "https://10.119.251.154:8125"
     TOKEN = ""
 
@@ -51,8 +52,8 @@ class PilotApi:
         return response.json()["statistics"]
 
     def get_power(self, ts_from: int, ts_to: int):
-        statistics = self._read_data(entities=self.power_entities, ts_from=ts_from, ts_to=ts_to)
-        combined = {}
+        statistics = self._read_data(entities=self.power_entities, ts_from=int(ts_from / 1000), ts_to=int(ts_to / 1000))
+        combined = defaultdict(float)
         for entity_id, measurements in statistics.items():
             for measurement in measurements:
 
@@ -73,4 +74,3 @@ class PilotApi:
             for timestamp, value in sorted(combined.items())
         ]
         return result
-

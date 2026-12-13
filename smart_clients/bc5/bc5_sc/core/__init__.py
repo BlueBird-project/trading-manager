@@ -2,6 +2,7 @@ from typing import List
 from zoneinfo import ZoneInfo
 
 from effi_onto_tools.utils import DictBaseSettings
+from ke_client import KEClient
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
@@ -18,13 +19,11 @@ class APPSettings(DictBaseSettings):
     time_zone: str = Field(default="UTC")
     # logging_out_path: str = Field(default="./resources/logging.ini")
     # ke_config_path: str = Field(default="./resources/ke_config.yaml")
-    country_list: List[str] = Field(default=[])
+    home_assistant_endpoint: str = Field(default="localhost:8125")
+    home_assistant_token: str = Field(default="")
+    power_entities: List[str] = Field(default=[])
     model_config = SettingsConfigDict(env_prefix='APP_', env_file=DictBaseSettings.env_path(),
                                       env_file_encoding="utf-8")
-
-    @property
-    def country_list_upper(self) -> List[str]:
-        return [c.upper() for c in self.country_list]
 
     @classmethod
     def load(cls, **kwargs):
@@ -35,3 +34,25 @@ class APPSettings(DictBaseSettings):
 
 
 app_settings: APPSettings = APPSettings.load()
+
+smart_client: KEClient
+_smart_client_initialized = False
+
+
+def init_sc(env_path: str = ".env"):
+    global smart_client
+    global _smart_client_initialized
+    if _smart_client_initialized:
+        return smart_client
+    import ke_client
+
+    ke_client.VERIFY_SERVER_CERT = False
+    ke_client.ENV_FILE = env_path
+    from bc5_sc.core.smart_client import setup_ke
+    setup_ke()
+    from ke_client import KEClient
+    import logging
+    ki_client: KEClient = KEClient.build(logger=logging.getLogger())
+    smart_client = ki_client
+    _smart_client_initialized = True
+    return smart_client

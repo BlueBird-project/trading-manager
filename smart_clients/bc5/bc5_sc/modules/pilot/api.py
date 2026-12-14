@@ -51,7 +51,7 @@ class PilotAPI:
 
         return response.json()["statistics"]
 
-    def get_power(self, ts_from: int, ts_to: int)->List[Dict]:
+    def get_power(self, ts_from: int, ts_to: int,period_str="hour")->List[Dict]:
         statistics = self._read_data(entities=self.power_entities, ts_from=int(ts_from / 1000), ts_to=int(ts_to / 1000))
         combined = defaultdict(float)
         for entity_id, measurements in statistics.items():

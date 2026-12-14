@@ -11,9 +11,9 @@ app = APIRouter(prefix="/fm", tags=["fm"])
 
 @app.get("/tm", response_description="returns List[TOUPrice]",
          description="Get current tm")
-async def tm_info() -> TMInfo:
+async def tm_info() -> Dict:
     from bc5_sc.modules.ke_interaction.service.tm_service import TradingManager
-    return TradingManager.instance()
+    return vars(TradingManager.instance())
 
 
 @app.get("/power", description="Get current price timeseries metadata ")

@@ -4,6 +4,7 @@ import time
 from ke_client.utils.enum_utils import BaseEnum
 
 
+
 # class KIVars(BaseEnum):
 #     ISP_UNIT = "ISP_UNIT"
 #     DAY_DURATION = "DAY_DURATION"
@@ -13,7 +14,7 @@ def setup_ke():
     import ke_client
     ke_client.VERIFY_SERVER_CERT = False
     from ke_client import configure_ke_client
-    from bc5_sc import app_args
+    from bc5_sc.core import app_args
     configure_ke_client(app_args.config_path)
 
     from ke_client import ke_settings

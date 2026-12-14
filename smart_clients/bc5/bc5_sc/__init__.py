@@ -1,5 +1,3 @@
-
-
 def init_service():
     # if ke is enabled
     import logging
@@ -10,11 +8,15 @@ def init_service():
     from bc5_sc.core import app_settings, init_sc
     if app_settings.use_ke_api:
         logging.info("INIT KI")
+        smart_client = init_sc(env_path=app_args.env_path)
 
         from bc5_sc.modules.ke_interaction.interactions.capacity_market_interactions import \
             ki as cm_ki
-        smart_client = init_sc(env_path=app_args.env_path)
-        smart_client.include(cm_ki)
+        from bc5_sc.modules.ke_interaction.interactions.fm_interactions import fm_ki
+        from bc5_sc.modules.ke_interaction.interactions.tm_interactions import tm_ki
+        smart_client.include(ki_holder=fm_ki)
+        smart_client.include(ki_holder=tm_ki)
+        smart_client.include(ki_holder=cm_ki)
     # todo scheduler
     # if app_settings.use_scheduler:
     #     # from tm.core import task_manager
@@ -35,7 +37,7 @@ def start_service():
 
     if app_settings.use_rest_api:
         import uvicorn
-        from bc5_sc.modules.rest.router import app
         from bc5_sc.core import service_settings
+        from bc5_sc.modules.rest.app import app
         uvicorn.run(app, port=service_settings.port, host=service_settings.host, root_path=service_settings.root_path,
                     log_config=None)

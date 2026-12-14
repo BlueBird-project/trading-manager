@@ -1,5 +1,7 @@
 import argparse
+import logging
 import os
+import time
 from typing import List, Optional
 from zoneinfo import ZoneInfo
 
@@ -97,3 +99,18 @@ def start_sc():
     from bc5_sc.core.smart_client import start_client
 
     start_client(ki_client=smart_client)
+
+    while not smart_client.is_registered:
+        # TODO: stop service id can't register
+        logging.info(f"KE client is not registered, wait for all KI to be registered.")
+        time.sleep(3)
+    from bc5_sc.modules.ke_interaction.service.tm_service import set_tm
+
+    tm_state = False
+    while not tm_state:
+        try:
+            tm_state = set_tm()
+        except Exception as ex:
+            print(f"can't get TM :{ex} ({smart_client.state()}) ")
+            time.sleep(15)
+            print("")

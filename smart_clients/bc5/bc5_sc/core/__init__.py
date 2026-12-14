@@ -9,8 +9,7 @@ __TIME_ZONE__ = ZoneInfo("Europe/Warsaw")
 
 from pydantic import BaseModel
 
-from bc5_sc.core.config import APPSettings
-from bc5_sc.core.service import ServiceSettings
+from bc5_sc.core.config import APPSettings, ServiceSettings
 
 
 class AppArgs(BaseModel):

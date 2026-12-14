@@ -1,4 +1,3 @@
-
 from bc5_sc.modules.ke_interaction.interactions.tm_model import TMInfo
 
 
@@ -10,8 +9,7 @@ class TradingManager:
         cls.tm = tm
 
     @classmethod
-    @property
-    def instance(cls):
+    def instance(cls) -> TMInfo:
         if cls.tm is None:
             raise ValueError("Trading manager instance is not set")
         return cls.tm

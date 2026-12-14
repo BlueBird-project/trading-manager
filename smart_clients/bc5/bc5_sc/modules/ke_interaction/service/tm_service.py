@@ -6,6 +6,7 @@ class TradingManager:
 
     @classmethod
     def set_tm(cls, tm: TMInfo):
+        print(f"Observed TM : {tm}")
         cls.tm = tm
 
     @classmethod

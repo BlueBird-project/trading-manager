@@ -1,42 +1,77 @@
-from typing import List
+import argparse
+import os
+from typing import List, Optional
 from zoneinfo import ZoneInfo
 
-from effi_onto_tools.utils import DictBaseSettings
 from ke_client import KEClient
-from pydantic import Field
-from pydantic_settings import SettingsConfigDict
 
 __TIME_ZONE__ = ZoneInfo("Europe/Warsaw")
 
-from bc5_sc import app_args
+from pydantic import BaseModel
+
+from bc5_sc.core.config import APPSettings
+from bc5_sc.core.service import ServiceSettings
 
 
-class APPSettings(DictBaseSettings):
-    logging_conf_path: str = Field(default="./resources/logging.ini")
-    use_scheduler: bool = Field(default=False)
-    use_rest_api: bool = Field(default=True)
-    use_ke_api: bool = Field(default=False)
-    time_zone: str = Field(default="UTC")
-    # logging_out_path: str = Field(default="./resources/logging.ini")
-    # ke_config_path: str = Field(default="./resources/ke_config.yaml")
-    home_assistant_endpoint: str = Field(default="localhost:8125")
-    home_assistant_token: str = Field(default="")
-    power_entities: List[str] = Field(default=[])
-    model_config = SettingsConfigDict(env_prefix='APP_', env_file=DictBaseSettings.env_path(),
-                                      env_file_encoding="utf-8")
+class AppArgs(BaseModel):
+    config_path: Optional[str]
+    env: Optional[str] = None
+    hash_pg_schema: bool = False
 
-    @classmethod
-    def load(cls, **kwargs):
-        return super().load(app_args.config_path, "APP".lower())
+    @property
+    def env_path(self) -> str:
+        return self.env if self.env is not None else ".env"
 
-    def zone_info(self):
-        return ZoneInfo(self.time_zone)
+    # hash_pg_schema: bool = False
+
+    def __init__(self, args):
+        super().__init__(**args)
 
 
-app_settings: APPSettings = APPSettings.load()
+def get_args() -> AppArgs:
+    parser = argparse.ArgumentParser()
+    # parser.add_argument('-d', '--debug', help='enable debug logs', action='store_true')
+    parser.add_argument('-c', '--config-path', help='YAML config path', default='./resources/config.yaml')
+    parser.add_argument('--env', help='env path', default='.env')
+    # parser.add_argument('--hash-pg-schema', help='generate db hash', default=False, action='store_true')
+    parsed_args = parser.parse_args()
+    return AppArgs(args=parsed_args.__dict__)
 
+
+app_args: AppArgs
+app_settings: APPSettings
+service_settings: ServiceSettings
 smart_client: KEClient
 _smart_client_initialized = False
+
+
+def app_configure() -> AppArgs:
+    global app_args
+    global app_settings
+    global service_settings
+    app_args = get_args()
+    app_settings = APPSettings.load()
+    service_settings = ServiceSettings.load()
+    return app_args
+
+
+def set_logging():
+    global app_settings
+    os.environ.setdefault("SERVICE_LOG_DIR", "d:/tmp/logs/")
+    from io import StringIO
+    import logging.config
+    from logging.handlers import RotatingFileHandler
+
+    with open(app_settings.logging_conf_path) as f:
+        ini_text = os.path.expandvars(f.read())
+        config_fp = StringIO(ini_text)
+        logging.config.fileConfig(config_fp)
+
+    root_logger = logging.getLogger()
+
+    for handler in root_logger.handlers:
+        if isinstance(handler, RotatingFileHandler):
+            handler.doRollover()
 
 
 def init_sc(env_path: str = ".env"):
@@ -56,3 +91,10 @@ def init_sc(env_path: str = ".env"):
     smart_client = ki_client
     _smart_client_initialized = True
     return smart_client
+
+
+def start_sc():
+    global smart_client
+    from bc5_sc.core.smart_client import start_client
+
+    start_client(ki_client=smart_client)

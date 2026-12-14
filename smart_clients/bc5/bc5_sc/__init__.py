@@ -1,76 +1,41 @@
-import argparse
-import os
-from typing import Optional, Tuple
-
-if __name__ == "__main__":
-    # ke_endpoint = os.environ.get( "KE_ENDPOINT")
-    os.environ.setdefault("SERVICE_LOG_DIR", "d:/tmp/logs/")
-
-from pydantic import BaseModel
 
 
-class AppArgs(BaseModel):
-    config_path: Optional[str]
-    env: Optional[str] = None
-    hash_pg_schema: bool = False
+def init_service():
+    # if ke is enabled
+    import logging
+    from bc5_sc.core import app_args
+    # from bc5_sc.core.db import setup_db
+    # todo:
+    # setup_db()
+    from bc5_sc.core import app_settings, init_sc
+    if app_settings.use_ke_api:
+        logging.info("INIT KI")
 
-    @property
-    def env_path(self) -> str:
-        return self.env if self.env is not None else ".env"
-
-    # hash_pg_schema: bool = False
-
-    def __init__(self, args):
-        super().__init__(**args)
-
-
-def get_args() -> AppArgs:
-    parser = argparse.ArgumentParser()
-    # parser.add_argument('-d', '--debug', help='enable debug logs', action='store_true')
-    parser.add_argument('-c', '--config-path', help='YAML config path', default='./resources/config.yaml')
-    parser.add_argument('--env', help='env path', default='.env')
-    parser.add_argument('--hash-pg-schema', help='generate db hash', default=False, action='store_true')
-    # parser.add_argument('--hash-pg-schema', help='generate db hash', default=False, action='store_true')
-    parsed_args = parser.parse_args()
-    return AppArgs(args=parsed_args.__dict__)
+        from bc5_sc.modules.ke_interaction.interactions.capacity_market_interactions import \
+            ki as cm_ki
+        smart_client = init_sc(env_path=app_args.env_path)
+        smart_client.include(cm_ki)
+    # todo scheduler
+    # if app_settings.use_scheduler:
+    #     # from tm.core import task_manager
+    #
+    #     from bc5_sc.core import task_manager
+    #     task_manager.setup_scheduler()
 
 
-def get_demo_args() -> AppArgs:
-    parser = argparse.ArgumentParser()
-    parser.add_argument('-c', '--config-path', help='YAML config path', default='/config/app_config.yaml')
-    parser.add_argument('--env', help='env path', default='/env/.env.tm.demo')
-    parser.add_argument('--country', help='country', default='POLAND')
-    parser.add_argument('--type', help='market type', default='INTRADAY')
-    parser.add_argument('--date', '-d', help='date YYYY-MM-DD', )
-    # parser.add_argument('--hash-pg-schema', help='generate db hash', default=False, action='store_true')
-    parsed_args = parser.parse_args()
-    return AppArgs(args=parsed_args.__dict__)
+def start_service():
+    # from tm_capacity_pl.core.task_manager import start_scheduler
+    # from bc5_sc.core import start_sc
+    from bc5_sc.core import app_settings, start_sc
+    if app_settings.use_ke_api:
+        start_sc()
+    # todo:
+    # if app_settings.use_scheduler:
+    #     start_scheduler()
 
-
-app_args: Optional[AppArgs] = None
-
-
-def init_args() -> AppArgs:
-    global app_args
-    app_args = get_args()
-    return app_args
-
-
-
-def set_logging():
-    global app_args
-    from io import StringIO
-    import logging.config
-    from logging.handlers import RotatingFileHandler
-    from bc5_sc.core import app_settings
-
-    with open(app_settings.logging_conf_path) as f:
-        ini_text = os.path.expandvars(f.read())
-        config_fp = StringIO(ini_text)
-        logging.config.fileConfig(config_fp)
-
-    root_logger = logging.getLogger()
-
-    for handler in root_logger.handlers:
-        if isinstance(handler, RotatingFileHandler):
-            handler.doRollover()
+    if app_settings.use_rest_api:
+        import uvicorn
+        from bc5_sc.modules.rest.router import app
+        from bc5_sc.core import service_settings
+        uvicorn.run(app, port=service_settings.port, host=service_settings.host, root_path=service_settings.root_path,
+                    log_config=None)

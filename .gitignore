@@ -16,3 +16,4 @@ compose/local_dev/postgres-data3/
 tm-service/buildrequirements.txt
 smart_clients/bc5/.idea/
 smart_clients/bc5/bc5_sc/resources/env/.env.tomekc
+smart_clients/bc5/resources/env/.env.tomekc

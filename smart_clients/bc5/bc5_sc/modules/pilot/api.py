@@ -33,7 +33,7 @@ class PilotAPI:
         self.power_entities = app_settings.power_entities
         self.zone_info = app_settings.zone_info()
 
-    def _read_data(self, entities: List[str], ts_from: int, ts_to: int, period: str = "hour"):
+    def _read_data(self, entities: List[str], ts_from: int, ts_to: int, period: str = "hour",timeout:int=30):
         response = requests.post(
             f"{self.HOMEASSISTANT_URL}/api/services/recorder/get_statistics",
             headers={"Authorization": f"Bearer {self.TOKEN}"},
@@ -42,17 +42,18 @@ class PilotAPI:
                 "statistic_ids": entities,
                 "start_time": unix_to_ha_datetime(ts_from, tz=self.zone_info),
                 "end_time": unix_to_ha_datetime(ts_to, tz=self.zone_info),
-                "period": "hour",
+                "period": period,
                 "types": ["mean"]
             },
+            timeout=timeout,
             params={"return_response": True}
         )
         # response.raise_for_status()
 
         return response.json()["statistics"]
 
-    def get_power(self, ts_from: int, ts_to: int,period_str="hour")->List[Dict]:
-        statistics = self._read_data(entities=self.power_entities, ts_from=int(ts_from / 1000), ts_to=int(ts_to / 1000))
+    def get_power(self, ts_from: int, ts_to: int,period_str="hour",timeout=30)->List[Dict]:
+        statistics = self._read_data(entities=self.power_entities, ts_from=int(ts_from / 1000), ts_to=int(ts_to / 1000),period=period_str,timeout=timeout)
         combined = defaultdict(float)
         for entity_id, measurements in statistics.items():
             for measurement in measurements:

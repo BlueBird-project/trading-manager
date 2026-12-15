@@ -72,7 +72,7 @@ def get_power_consumption(ref_profile_dates: List[BaselineDateResponse]):
         ts_usage = URIRef("s4ener:Consumption")
         ts_uri = FMTSSplitURI(ts_from=ts_from, ts_to=ts_to, period_minutes=60, ts_usage=ts_usage)
         try:
-            power_data[ts_uri] = PilotAPI().get_power(ts_from=ts_from, ts_to=ts_to)
+            power_data[ts_uri] = PilotAPI().get_power(ts_from=ts_from, ts_to=ts_to,timeout=5)
         except Exception as ex:
             logging.error(f"Error while getting power from home assistant: {ex}")
             # TODO:remove this

@@ -1,0 +1,54 @@
+
+services:
+  bc5-service:
+    extends:
+      file: base.yaml
+      service: bc5-service
+    ports:
+      - "9090:8080"
+    depends_on:
+      - tm-db
+      - tm-ke-service
+    networks:
+      - tm-net
+
+  tm-db:
+    image: postgres:alpine3.23
+    environment:
+      - POSTGRESQL_USERNAME=${DB_USER}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRESQL_PASSWORD=${DB_PASS}
+      - POSTGRES_PASSWORD=${DB_PASS}
+      - POSTGRESQL_DATABASE=${DB_NAME}
+      - POSTGRES_DB=${DB_NAME}
+    networks:
+      - tm-net
+  tm-db-adminer:
+    #    profiles: [dev, debug, prod]
+    #    container_name: tge-db-adminer
+    #    container_name: "${PROJECT_NAME}-${DB_HOST}"
+    image: adminer:latest
+    restart: always
+    depends_on:
+      - tm-db
+    ports:
+      - 9199:8080
+    networks:
+      - tm-net
+#    networks:
+#      - gnet
+#    environment:
+#      DOCKER_DEFAULT_PLATFORM: linux/amd64
+  tm-ke-service:
+    image: ghcr.io/tno/knowledge-engine/smart-connector:1.4.0
+    environment:
+      KE_RUNTIME_PORT: 8280 # The port that the KE uses to listen for inter-KE-runtime communication.
+      #{TODO: set username and password for basic auth}
+#      KE_RUNTIME_EXPOSED_URL: http://thisisausername:thisisapassword@bluebird-proxy-service/ke-service
+    ports:
+      - 8280:8280
+    networks:
+      - tm-net
+networks:
+  tm-net:
+    driver: bridge

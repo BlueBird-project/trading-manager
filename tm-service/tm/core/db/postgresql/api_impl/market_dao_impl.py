@@ -58,11 +58,11 @@ class MarketAPIImpl(MarketAPI):
 
     def update_market(self, market: EnergyMarket) -> EnergyMarket:
         with ConnectionWrapper() as conn:
-            inserted_id = conn.insert(q=self.queries.INSERT_MARKET, args=vars(market),
-                                      return_id_col="market_id")
-            if inserted_id is None:
+            market_uri = conn.insert(q=self.queries.INSERT_MARKET, args=vars(market),
+                                      return_id_col="market_uri")
+            if market_uri is None:
                 raise ValueError(f"Market not saved: {market.__dict__}")
-            assert market.market_id == inserted_id
+            assert market.market_uri == market_uri
             return market
 
     def list_market(self) -> List[EnergyMarket]:

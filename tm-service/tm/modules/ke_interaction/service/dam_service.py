@@ -28,8 +28,11 @@ def save_markets(market_bindings: List[EnergyMarketBindings], subscribe: bool = 
         else:
             logging.info(f"Processing market: {binding.market_uri}/{db_market.market_id}")
             if db_market.market_type != market.market_type:
+                market.market_type = market.market_type.replace(UBFLEX_MARKET_BASE, "")
                 logging.error("Can't update market type. Arrived market object under known uri has different type")
                 # todo: logerror to db
+            if market.market_name is None:
+                market.market_name = db_market.market_name
             dao_manager.market_api.update_market(market=market)
             dao_manager.market_api.set_subscribe(db_market.market_id, subscribe)
 

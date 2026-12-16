@@ -48,7 +48,8 @@ COPY --from=builder /ubflex/ke.graph-patterns /app/resources/graph-patterns
 
 WORKDIR /app
 ENV PATH="/opt/venv/bin:$PATH"
-COPY /bc5_sc /app
+COPY /bc5_sc /app/bc5_sc
+COPY /manage.py /app/manage.py
 
 
 

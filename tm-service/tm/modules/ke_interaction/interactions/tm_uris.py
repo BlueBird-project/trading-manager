@@ -95,7 +95,7 @@ class TOURangeMinURI(SplitURIBase):
     range_id: int
 
 
-@ki_split_uri(uri_template="/commands/observe/${market_id}")
+@ki_split_uri(uri_template="commands/observe/${market_id}")
 class TMCommandURI(SplitURIBase):
     market_id: int
 

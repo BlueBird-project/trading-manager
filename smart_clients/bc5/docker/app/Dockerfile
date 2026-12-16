@@ -58,8 +58,8 @@ COPY /manage.py /app/manage.py
 
 
 #ENV KE_KI_CONFIG_PATH="/app/resources/graph-patterns/tm/tm_config.yaml"
-ENV DB_INIT_SCRIPT_LOCATION="/app/resources/deployment/db/pg_init.sql"
-ENV APP_LOGGING_CONF_PATH="/app/resources/deployment/logging.ini"
+ENV DB_INIT_SCRIPT_LOCATION="/app/resources/db/pg_init.sql"
+ENV APP_LOGGING_CONF_PATH="/app/resources/logging.ini"
 #ENV APP_USE_SCHEDULER=True
 #ENV APP_USE_REST_API=True
 #ENV APP_USE_KE_API=True

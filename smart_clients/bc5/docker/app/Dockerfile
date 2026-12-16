@@ -41,6 +41,8 @@ RUN mkdir env
 #TODO: copy db scripts
 #COPY /resources/db /app/resources/db
 COPY /docker/app/config.yaml /config/config.yaml
+COPY /resources/db /app/resources/db
+COPY /resources/logging.ini /app/resources/logging.ini
 COPY /resources/env/.env.docker /env/.env
 COPY --from=builder /ubflex/ke.graph-patterns /app/resources/graph-patterns
 

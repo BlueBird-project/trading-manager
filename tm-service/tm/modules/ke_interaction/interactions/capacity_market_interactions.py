@@ -60,6 +60,11 @@ def _on_flex_offer(ki_id, bindings: List[KEFlexOffer]) -> List:
     return []
 
 
+@ki.ask("flex-offer")
+def _ask_flex_offer() -> List:
+    return []
+
+
 # @ki.ask("flex-offer")
 # def _ask_flex_offer():
 #     return []

@@ -180,7 +180,7 @@ class MarketOfferBindings(BindingsBase):
     dp: URIRef
     ts: Literal
     dpr: URIRef
-    is_measured_in: URIRef
+    is_measured_in:  URIRef
     duration: Literal
     duration_uri: URIRef
     value: Union[URIRef, Literal, None]

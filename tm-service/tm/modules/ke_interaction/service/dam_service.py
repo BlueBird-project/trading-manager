@@ -33,6 +33,7 @@ def save_markets(market_bindings: List[EnergyMarketBindings], subscribe: bool = 
                 # todo: logerror to db
             if market.market_name is None:
                 market.market_name = db_market.market_name
+            market.market_type = market.market_type.replace(UBFLEX_MARKET_BASE, "")
             dao_manager.market_api.update_market(market=market)
             dao_manager.market_api.set_subscribe(db_market.market_id, subscribe)
 

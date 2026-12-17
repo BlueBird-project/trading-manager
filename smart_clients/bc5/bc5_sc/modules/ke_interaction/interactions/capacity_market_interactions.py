@@ -14,7 +14,6 @@ from bc5_sc.modules.ke_interaction.interactions.fm_model import FMTSSplitURI
 from bc5_sc.modules.ke_interaction.interactions.ki_models import KETimeIntervalUri
 
 ki = KIHolder()
-flex_offer: KEFlexOffer
 
 
 @ki.ask("baseline-request")
@@ -43,9 +42,10 @@ def _on_notification(ki_id: str, bindings: List[KECapacityNotification]):
 
 
 @ki.post("baseline")
-def _get_baseline(power_data: Dict[FMTSSplitURI, List[Dict]]) -> List[BaselineRequest]:
+def _get_baseline(power_data: Dict[str, List[Dict]]) -> List[BaselineRequest]:
     response: List[BaselineRequest] = []
-    for ts_uri, day_timeseries in power_data.items():
+    for ts_uri_str, day_timeseries in power_data.items():
+        ts_uri = FMTSSplitURI.parse(uri=ts_uri_str)
         for power_row in day_timeseries:
             ts = power_row["timestamp"]
             value = power_row["value"]
@@ -79,29 +79,33 @@ def _on_baseline(ki_id, bindings: List[Baseline], kb_id: str):
 
 @ki.post("flex-offer")
 def _send_flexibility(kb_to: str, flex_value: float):
-    global flex_request
-    global flex_offer
+    from bc5_sc.modules.ke_interaction.service.capacity_market_service import FlexRequestManager
+    from bc5_sc.modules.ke_interaction.service.tm_service import TradingManager
+
     print(f"_send_flexibility {flex_value}")
     flex_profile = SplitURIBase.uri_append_ref(URIRef(ki.get_kb_id()), "profile")
-    flex_offer = SplitURIBase.uri_append_ref(URIRef(ki.get_kb_id()), "offer")
+
+    flex_offer_uri = SplitURIBase.uri_append_ref(URIRef(ki.get_kb_id()), "offer")
+    flex_request = FlexRequestManager.instance()
     flex_offer = KEFlexOffer(
         market=flex_request.market, flex_request=flex_request.flex_request, asset_manager=URIRef(ki.get_kb_id()),
         flex_profile=flex_profile,
-        flex_offer=flex_offer,
+        flex_offer=flex_offer_uri,
         profile_price=rdf_nil, price=Literal(0.0),
         dp=SplitURIBase.uri_append_ref(str(flex_profile), "dp"),
         dpr=SplitURIBase.uri_append_ref(flex_profile, "dpr"),
         ts=Literal(time_utils.xsd_from_ts(ts=time_utils.current_timestamp())),
         value=Literal(flex_value))
+    FlexRequestManager.set_offer(flex_offer=flex_offer)
     # TODO: store flex offer
-    return TargetedBindings(knowledge_bases=[kb_to], bindings=[flex_offer])
+    return TargetedBindings(knowledge_bases=[kb_to,TradingManager.instance().kb_id], bindings=[flex_offer])
 
 
 @ki.answer("flex-offer")
 def _on_flex_offer_request(ki_id, bindings) -> List[KEFlexOffer]:
-    global flex_offer
+    from bc5_sc.modules.ke_interaction.service.capacity_market_service import FlexRequestManager
 
-    return [flex_offer]
+    return [FlexRequestManager.get_offer()]
 
 
 @ki.react("flex-request")
@@ -115,11 +119,10 @@ def on_flex_request(ki_id, bindings: List[KEFlexRequest]):
 
     t = Thread(target=_handle_request)
     t.start()
-    print("on flex request 2")
     return []
 
 
-def request_for_baseline(power_data: Dict[FMTSSplitURI, List[Dict]]):
+def request_for_baseline(power_data: Dict[str, List[Dict]]):
     resp: KIPostResponse = _get_baseline(power_data=power_data)
     print(f"baseline response from {[ei.knowledgeBaseId for ei in resp.exchangeInfo]}")
     # todo check if interaction was succesful
@@ -135,10 +138,10 @@ def get_reference_profile_required_days() -> List[BaselineDateResponse]:
 def send_flexibility(kb_from: str, flex_value: float):
     ack = False
     i = 0
-    while i < 5 or not ack:
+    while i < 5 and not ack:
         resp: KIPostResponse = _send_flexibility(kb_to=kb_from, flex_value=flex_value)
         ack = all([ack.status for ack in resp.get_ack()])
         i += 1
         if not ack:
-            logging.error(f"Failed to send flexbility to {kb_from} - {resp.exchangeInfo}")
+            logging.error(f"Failed to send flexibility to {kb_from} - {resp.exchangeInfo}")
             sleep(30)

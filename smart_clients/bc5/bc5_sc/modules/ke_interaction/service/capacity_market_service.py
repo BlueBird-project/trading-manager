@@ -4,8 +4,41 @@ from typing import List, Dict
 from rdflib import URIRef
 
 from bc5_sc.modules.ke_interaction.interactions.capacity_market_model import KECapacityNotification, \
-    BaselineDateResponse, KEFlexRequest
+    BaselineDateResponse, KEFlexRequest, KEFlexOffer
 from bc5_sc.modules.ke_interaction.interactions.fm_model import FMTSSplitURI
+
+
+class FlexRequestManager:
+    flex_request: KEFlexRequest
+    flex_offer: KEFlexOffer
+
+    @classmethod
+    def set_request(cls, flex_request: KEFlexRequest):
+        print(f"Current request : {flex_request}")
+        cls.flex_request = flex_request
+
+    @classmethod
+    def set_offer(cls, flex_offer: KEFlexOffer):
+        print(f"Current request : {flex_offer}")
+        cls.flex_offer = flex_offer
+
+    @classmethod
+    def get_request(cls) -> KEFlexRequest:
+        if cls.flex_request is None:
+            raise ValueError("No requests")
+        return cls.flex_request
+
+    @classmethod
+    def get_offer(cls) -> KEFlexOffer:
+        if cls.flex_offer is None:
+            raise ValueError("No offer")
+        return cls.flex_offer
+
+    @classmethod
+    def instance(cls) -> KEFlexRequest:
+        if cls.flex_request is None:
+            raise ValueError("No requests")
+        return cls.flex_request
 
 
 def process_demand(bindings: List[KECapacityNotification]):
@@ -29,17 +62,14 @@ def process_demand(bindings: List[KECapacityNotification]):
     return []
 
 
-flex_request: KEFlexRequest
-
-
 def handle_request(bindings: List[KEFlexRequest]):
     from bc5_sc.modules.ke_interaction.interactions.capacity_market_interactions import \
         get_reference_profile_required_days, request_for_baseline
-    global flex_request
     # TODO: store flex request
     if len(bindings) != 1:
         raise Exception("invalid flex request count")
     flex_request = bindings[0]
+    FlexRequestManager.set_request(flex_request=flex_request)
     print("get list of dates")
     ref_profile_dates: List[BaselineDateResponse] = get_reference_profile_required_days()
     power_data = get_power_consumption(ref_profile_dates=ref_profile_dates)
@@ -72,10 +102,10 @@ def get_power_consumption(ref_profile_dates: List[BaselineDateResponse]):
         ts_usage = URIRef("s4ener:Consumption")
         ts_uri = FMTSSplitURI(ts_from=ts_from, ts_to=ts_to, period_minutes=60, ts_usage=ts_usage)
         try:
-            power_data[ts_uri.n3()] = PilotAPI().get_power(ts_from=ts_from, ts_to=ts_to,timeout=5)
+            power_data[str(ts_uri)] = PilotAPI().get_power(ts_from=ts_from, ts_to=ts_to, timeout=5)
         except Exception as ex:
             logging.error(f"Error while getting power from home assistant: {ex}")
             # TODO:remove this
             logging.warning("Use sample data")
-            power_data[ts_uri.n3()] = sample_data(ts_from=ts_from, ts_to=ts_to)
+            power_data[str(ts_uri)] = sample_data(ts_from=ts_from, ts_to=ts_to)
     return power_data

@@ -65,17 +65,17 @@ def sample_data(ts_from: int, ts_to: int):
 
 def get_power_consumption(ref_profile_dates: List[BaselineDateResponse]):
     from bc5_sc.modules.pilot.api import PilotAPI
-    power_data: Dict[FMTSSplitURI, List] = {}
+    power_data: Dict[str, List] = {}
     for ref_p in ref_profile_dates:
         ts_from = ref_p.baseline_from_ts
         ts_to = ref_p.baseline_to_ts
         ts_usage = URIRef("s4ener:Consumption")
         ts_uri = FMTSSplitURI(ts_from=ts_from, ts_to=ts_to, period_minutes=60, ts_usage=ts_usage)
         try:
-            power_data[ts_uri] = PilotAPI().get_power(ts_from=ts_from, ts_to=ts_to,timeout=5)
+            power_data[ts_uri.n3()] = PilotAPI().get_power(ts_from=ts_from, ts_to=ts_to,timeout=5)
         except Exception as ex:
             logging.error(f"Error while getting power from home assistant: {ex}")
             # TODO:remove this
             logging.warning("Use sample data")
-            power_data[ts_uri] = sample_data(ts_from=ts_from, ts_to=ts_to)
+            power_data[ts_uri.n3()] = sample_data(ts_from=ts_from, ts_to=ts_to)
     return power_data

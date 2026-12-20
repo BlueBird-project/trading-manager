@@ -46,7 +46,7 @@ def _get_offer_dp(max_ts, min_ts) -> List[Union[EnergyMarketOffer, DTForecastOff
 
 
 def _evaluate(input_bindings: List[FMEvaluateQuery], kb_id: str,
-              out_initializer: Callable[[FMEvaluateQuery, str, URIRef, float], BindingsBase]) -> List[BindingsBase]:
+              out_initializer: Callable[[Union[FMEvaluateQuery,FMEvaluateQueryAsk], str, URIRef, float], BindingsBase]) -> List[BindingsBase]:
     from tm.modules.ke_interaction.interactions.tm_uris import OfferDPSplitURIFiltered
     response: List[BindingsBase] = []
     min_ts = min([m.ts_ms for m in input_bindings]) - 30 * 60 * 1000  # 30minutes
@@ -72,18 +72,18 @@ def _evaluate(input_bindings: List[FMEvaluateQuery], kb_id: str,
 
 
 
-def evaluate(query: List[FMEvaluateQuery], kb_id: str) -> List[BindingsBase]:
-    """
-    Get cost for a given power consumption timeseries
-    :param query:
-    :param kb_id:
-    :return:
-    """
-    def out_initializer(f_pnt: FMEvaluateQuery, dp_uri: str, cost_dpr_type: URIRef, cost: float):
-        return FMEvaluateResponse(dp=URIRef(f_pnt.dp), cost_dpr=URIRef(dp_uri + "/dpr"),
-                                  cost=Literal(cost), cost_dpr_type=cost_dpr_type)
-
-    return _evaluate(input_bindings=query, kb_id=kb_id, out_initializer=out_initializer)
+# def evaluate(query: List[FMEvaluateQuery], kb_id: str) -> List[BindingsBase]:
+#     """
+#     Get cost for a given power consumption timeseries
+#     :param query:
+#     :param kb_id:
+#     :return:
+#     """
+#     def out_initializer(f_pnt: FMEvaluateQuery, dp_uri: str, cost_dpr_type: URIRef, cost: float):
+#         return FMEvaluateResponse(dp=URIRef(f_pnt.dp), cost_dpr=URIRef(dp_uri + "/dpr"),
+#                                   cost=Literal(cost), cost_dpr_type=cost_dpr_type)
+#
+#     return _evaluate(input_bindings=query, kb_id=kb_id, out_initializer=out_initializer)
 
 
 def evaluate_ask(query: List[FMEvaluateQueryAsk], kb_id: str) -> List[BindingsBase]:
@@ -94,7 +94,7 @@ def evaluate_ask(query: List[FMEvaluateQueryAsk], kb_id: str) -> List[BindingsBa
     :param kb_id:
     :return:
     """
-    def out_initializer(f_pnt: FMEvaluateQuery, dp_uri: str, cost_dpr_type: URIRef, cost: float):
+    def out_initializer(f_pnt: FMEvaluateQueryAsk, dp_uri: str, cost_dpr_type: URIRef, cost: float):
         return FMEvaluateResponseAsk(ts_uri=f_pnt.ts_uri, dp=f_pnt.dp, ts=f_pnt.ts, dpr=f_pnt.dpr,
                                      value=f_pnt.value,
                                      cost_dpr=URIRef(dp_uri + "/dpr"), cost_dpr_type=cost_dpr_type,

@@ -105,26 +105,26 @@ def on_fm_request(ki_id: str, bindings: List[FMPntQuery]):
     return []
 
 
-@fm_ki.post("fm-ts-evaluate")
-def _evaluate_request():
-    # ask TM to evaluate
-    hour_ms = 3600000
-    current_ts = int(time_utils.current_timestamp() / hour_ms) * hour_ms
-    ts_end = current_ts + 24 * hour_ms
-    ts_usage = URIRef("s4ener:Consumption")
-    # ts_usage2 = URIRef("s4ener:Production")
-    ts_uri = FMTSSplitURI(ts_from=current_ts, ts_to=ts_end, period_minutes=15, ts_usage=ts_usage)
-    response: List[FMEvaluateQuery] = []
-    # return response
-    for i in range(0, 24 * 4):
-        ts = i * hour_ms + current_ts
-        xsd_ts = time_utils.xsd_from_ts(ts)
-        dp_uri = DPSplitURI(ts_start=ts, ts_usage=FMTSSplitURI.convert_ts_usage(ts_usage), isp_start=i)
-        dpr_uri_ref = URIRef(dp_uri.uri + "/dpr")
-        value = Literal(random.randrange(400, 1200))
-        response.append(FMEvaluateQuery(ts_uri=ts_uri.uri_ref, dp=dp_uri.uri_ref, ts=Literal(xsd_ts), dpr=dpr_uri_ref,
-                                        value=value))
-    return TargetedBindings(bindings=response, knowledge_bases=[_tm_info.kb_id])
+# @fm_ki.post("fm-ts-evaluate")
+# def _evaluate_request():
+#     # ask TM to evaluate
+#     hour_ms = 3600000
+#     current_ts = int(time_utils.current_timestamp() / hour_ms) * hour_ms
+#     ts_end = current_ts + 24 * hour_ms
+#     ts_usage = URIRef("s4ener:Consumption")
+#     # ts_usage2 = URIRef("s4ener:Production")
+#     ts_uri = FMTSSplitURI(ts_from=current_ts, ts_to=ts_end, period_minutes=15, ts_usage=ts_usage)
+#     response: List[FMEvaluateQuery] = []
+#     # return response
+#     for i in range(0, 24 * 4):
+#         ts = i * hour_ms + current_ts
+#         xsd_ts = time_utils.xsd_from_ts(ts)
+#         dp_uri = DPSplitURI(ts_start=ts, ts_usage=FMTSSplitURI.convert_ts_usage(ts_usage), isp_start=i)
+#         dpr_uri_ref = URIRef(dp_uri.uri + "/dpr")
+#         value = Literal(random.randrange(400, 1200))
+#         response.append(FMEvaluateQuery(ts_uri=ts_uri.uri_ref, dp=dp_uri.uri_ref, ts=Literal(xsd_ts), dpr=dpr_uri_ref,
+#                                         value=value))
+#     return TargetedBindings(bindings=response, knowledge_bases=[_tm_info.kb_id])
 
 
 @fm_ki.ask("fm-ts-evaluate-ask")

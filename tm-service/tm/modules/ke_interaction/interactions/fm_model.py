@@ -80,7 +80,6 @@ class FMEvaluateQuery(BindingsBase):
     def ts_ms(self) -> int:
         return time_utils.xsd_to_ts(self.ts)
 
-
 @ki_object("fm-ts-evaluate-ask", allow_partial=True)
 class FMEvaluateQueryAsk(FMEvaluateQuery):
     def __init__(self, **kwargs):

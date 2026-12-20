@@ -27,12 +27,12 @@ def _request_data(ts_uris: List[FMPntQuery]):
     return ts_uris
 
 
-@ki.react("fm-ts-evaluate")
-def _on_evaluate_request(ki_id, bindings: List[FMEvaluateQuery]):
-    # print(len(bindings))
-    resp = fm_service.evaluate(bindings, kb_id=ki.get_kb_id())
-    # print(len(resp))
-    return resp
+# @ki.react("fm-ts-evaluate")
+# def _on_evaluate_request(ki_id, bindings: List[FMEvaluateQuery]):
+#     # print(len(bindings))
+#     resp = fm_service.evaluate(bindings, kb_id=ki.get_kb_id())
+#     # print(len(resp))
+#     return resp
 
 
 @ki.answer("fm-ts-evaluate-ask")

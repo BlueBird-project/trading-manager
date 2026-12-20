@@ -9,7 +9,8 @@ from ke_client.utils import time_utils
 from rdflib import URIRef, Literal
 
 from bc5_sc.modules.ke_interaction.interactions.capacity_market_model import BaselineDateRequest, \
-    KECapacityNotification, BaselineDateResponse, BaselineRequest, Baseline, KEFlexOffer, KEFlexRequest
+    KECapacityNotification, BaselineDateResponse, BaselineRequest, Baseline, KEFlexOffer, KEFlexRequest, \
+    KECapacityNotificationQuery
 from bc5_sc.modules.ke_interaction.interactions.fm_model import FMTSSplitURI
 from bc5_sc.modules.ke_interaction.interactions.ki_models import KETimeIntervalUri
 
@@ -39,6 +40,12 @@ def _on_notification(ki_id: str, bindings: List[KECapacityNotification]):
     from bc5_sc.modules.ke_interaction.service.capacity_market_service import process_demand
     print(f"On flex demand {bindings}")
     process_demand(bindings=bindings)
+
+
+@ki.ask("flex-demand")
+def _ask_flex_demand(ki_id: str, flex_instruction_uris: List[URIRef]):
+    return [KECapacityNotificationQuery(flex_instruction=flex_instruction_uri) for flex_instruction_uri in
+            flex_instruction_uris]
 
 
 @ki.post("baseline")
@@ -98,7 +105,7 @@ def _send_flexibility(kb_to: str, flex_value: float):
         value=Literal(flex_value))
     FlexRequestManager.set_offer(flex_offer=flex_offer)
     # TODO: store flex offer
-    return TargetedBindings(knowledge_bases=[kb_to,TradingManager.instance().kb_id], bindings=[flex_offer])
+    return TargetedBindings(knowledge_bases=[kb_to, TradingManager.instance().kb_id], bindings=[flex_offer])
 
 
 @ki.answer("flex-offer")
@@ -145,3 +152,10 @@ def send_flexibility(kb_from: str, flex_value: float):
         if not ack:
             logging.error(f"Failed to send flexibility to {kb_from} - {resp.exchangeInfo}")
             sleep(30)
+
+
+def ask_flex_demand(flex_instruction_uris: List[URIRef]):
+    resp: KIAskResponse = _ask_flex_demand(flex_instruction_uris=flex_instruction_uris)
+    print(f"Flex demand: {[ei for ei in resp.binding_set]}")
+    ref_profile_dates: List[KECapacityNotification] = [KECapacityNotification(**b) for b in resp.binding_set]
+    logging.info(f"current flex demand {ref_profile_dates}")

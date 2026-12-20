@@ -1,5 +1,6 @@
 import logging
 import random
+from threading import Thread
 from typing import List, Dict
 from rdflib import URIRef
 
@@ -45,6 +46,7 @@ def process_demand(bindings: List[KECapacityNotification]):
     from bc5_sc.models.capacity_market import CapacityNotification
     logging.warning("TODO: implement demand processing")
     # from tm.core.db.postgresql import dao_manager
+    instructions = {}
     for b in bindings:
         # from tm.models.capacity_market import CapacityNotification
         notification = CapacityNotification(asset_manager_uri=b.asset_manager, flex_instruction_uri=b.flex_instruction,
@@ -53,12 +55,20 @@ def process_demand(bindings: List[KECapacityNotification]):
                                             max_consumption_uri=b.max_consumption,
                                             max_consumption=b.convert_value(b.max_consumption_value, float)
                                             )
+        instructions[str(b.flex_instruction)] = b.flex_instruction
         # db_notification = dao_manager.capacity_notification_api.get_by_ts(
         #     asset_manager_uri=notification.asset_manager_uri, ts=notification.ts)
         # if db_notification is not None:
         #     assert db_notification.max_consumption == notification.max_consumption
         # else:
-        #     dao_manager.capacity_notification_api.save(notification=notification)
+        #     dao_manager.capacity_notification_api.save(notification=notification)\
+
+    def check_all_demands():
+        from bc5_sc.modules.ke_interaction.interactions.capacity_market_interactions import ask_flex_demand
+        ask_flex_demand(flex_instruction_uris=[*instructions.values()])
+
+    t = Thread(target=check_all_demands)
+    t.start()
     return []
 
 

@@ -41,6 +41,11 @@ class KECapacityNotification(BindingsBase):
         return time_utils.xsd_to_ts(self.ts)
 
 
+@ki_object("flex-demand", allow_partial=True)
+class KECapacityNotificationQuery(BindingsBase):
+    flex_instruction: Optional[URIRef] = None
+
+
 @ki_object("flex-request")
 class KEFlexRequest(BindingsBase):
     market: URIRef

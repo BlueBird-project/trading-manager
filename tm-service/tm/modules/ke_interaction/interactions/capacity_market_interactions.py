@@ -46,14 +46,14 @@ def _post_prices_offers(price_offer: List[KEFlexPriceOffer]) -> List[KEFlexPrice
 @ki.answer("price-offer")
 def _on_price_offers(kb_id, bindings: List) -> List[KEFlexPriceOffer]:
     # todo:
-    print(f"_on_price_offers: {kb_id} {bindings}")
+    print(f"_on_price_offers: {kb_id}  ")
     return []
 
 
 @ki.react("flex-offer")
 def _on_flex_offer(ki_id, bindings: List[KEFlexOffer]) -> List:
     from tm.modules.ke_interaction.service.capacity_market_service import process_flex_offers
-    print(f"todo process offer{bindings}")
+    print(f"_on_flex_offer")
 
     def _t():
         price_offer = process_flex_offers(offers=bindings, kb_id=ki.get_kb_id())

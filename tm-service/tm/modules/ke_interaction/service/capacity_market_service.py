@@ -5,6 +5,7 @@ from typing import List, Dict
 from ke_client import SplitURIBase
 from rdflib import URIRef, Literal
 
+from tm.models.capacity_market import CapacityNotification
 from tm.models.market import MarketOffer, EnergyMarket
 from tm.modules.ke_interaction.interactions.capacity_market_model import KEFlexOffer, KEFlexPriceOffer
 from tm.modules.ke_interaction.interactions.dam_model import MarketType
@@ -39,7 +40,9 @@ def process_flex_offers(offers: List[KEFlexOffer], kb_id) -> List[KEFlexPriceOff
             )
             prices_offers.append(price_offer)
             price_offer.market.n3()
+
             dao_manager.offer_dao.add_asset_offer(
                 market_offer=MarketOffer.init(market_id=market.market_id, asset_uri=asset_uri, offer=price_offer,
                                               ts=price_offer.ts_ms))
     return prices_offers
+

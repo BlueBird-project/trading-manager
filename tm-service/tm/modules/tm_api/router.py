@@ -29,11 +29,19 @@ async def get_market_current_offer(granularity: Optional[int] = None) -> List[En
     from tm.modules.tm_api import service
 
     return service.list_current_offer(market_id=None, granularity=granularity)
+
+
 @router.get("/current/assetoffer")
 async def get_market_current_offer(asset_uri: Optional[str] = None) -> List[MarketOffer]:
     from tm.modules.tm_api import service
 
-    return service.get_offer(asset_uri=asset_uri )
+    return service.get_asset_offer(asset_uri=asset_uri)
+
+
+@router.get("/current/notifications", description="get current ke notifications")
+async def get_current_ke_notification():
+    from tm.modules.tm_api.service import get_current_notifications
+    return get_current_notifications()
 
 
 @router.get("/market/{market_id}/offerinfo")

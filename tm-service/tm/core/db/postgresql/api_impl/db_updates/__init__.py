@@ -13,7 +13,9 @@ def _run_ddl(ddl_str: str, table_prefix: str, db_version: str):
         ddl_query_str = ddl_template.substitute(table_prefix=table_prefix)
         conn.execute(text(ddl_query_str))
         from tm.core.db.postgresql import dao_manager
+        current_version = dao_manager.app_settings_dao.get('db_version')
         dao_manager.app_settings_dao.set('db_version', db_version)
+        dao_manager.app_settings_dao.set(f'db_version_{current_version}', current_version)
         conn.commit()
 
         # conn.execute(text(f"""INSERT INTO "{table_prefix}{APP_CONFIG_TABLE_NAME}" ("key", "value","update_ts")

@@ -99,15 +99,17 @@ class AssetMarketOfferQueries(QueryObject):
     ${table_alias}."offer" """
     __TABLE_NAME__ = "asset_market_offer"
     # LIST = """SELECT ${projection}  FROM "${table_prefix}${table_name}" as ${table_alias} """
-    SELECT_CURRENT_MARKET = """SELECT ${projection}  FROM "${table_prefix}${table_name} as ${table_alias}"
-    JOIN ( SELECT max(ts) as max_ts , "asset_manager_uri" FROM "${table_prefix}${table_name} 
-          WHERE COALESCE(asset_manager_uri = :asset_manager_uri, TRUE) GROUP BY  "asset_manager_uri"   " 
-    ) _t on _t.max_ts= ${table_alias}.ts AND _t.asset_manager_uri = ${table_alias}.asset_manager_uri 
+    SELECT_CURRENT_MARKET = """SELECT ${projection}  FROM ${table_prefix}${table_name} as ${table_alias}
+    JOIN ( SELECT max(ts) as max_ts , "asset_manager_uri" FROM "${table_prefix}${table_name}"
+          WHERE COALESCE(asset_manager_uri = :asset_manager_uri, TRUE) GROUP BY  "asset_manager_uri" ) _t 
+          on _t.max_ts= ${table_alias}.ts AND _t.asset_manager_uri = ${table_alias}.asset_manager_uri 
         """
 
     INSERT = """INSERT INTO "${table_prefix}${table_name}"
          (  "market_id","asset_manager_uri","ts","offer"  )
-         VALUES (:market_id, :asset_manager_uri, :ts, :offer) """
+         VALUES (:market_id, :asset_manager_uri, :ts, :offer) 
+           ON CONFLICT ( "asset_manager_uri", "ts") DO UPDATE SET   "ts"=EXCLUDED.ts ,   offer=EXCLUDED.offer 
+           """
 
 
 class MarketOfferAPIImpl(MarketOfferAPI):

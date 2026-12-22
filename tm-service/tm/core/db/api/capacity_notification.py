@@ -1,5 +1,6 @@
 from abc import abstractmethod
 from typing import List, Optional
+from zoneinfo import ZoneInfo
 
 from tm.models.capacity_market import CapacityNotification
 from tm.models.digital_twin import DigitalTwinDAO
@@ -19,7 +20,7 @@ class NotificationAPI:
         pass
 
     @abstractmethod
-    def get_recent(self, ) -> List[CapacityNotification]:
+    def get_recent(self,tz:ZoneInfo ) -> List[CapacityNotification]:
         pass
 
     @abstractmethod

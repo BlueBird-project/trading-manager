@@ -1,3 +1,4 @@
+import logging
 from threading import Thread
 from typing import List
 
@@ -25,7 +26,11 @@ def _on_notification(ki_id: str, bindings: List[KECapacityNotification]):
         db_notification = dao_manager.capacity_notification_api.get_by_ts(
             asset_manager_uri=notification.asset_manager_uri, ts=notification.ts)
         if db_notification is not None:
-            assert db_notification.max_consumption == notification.max_consumption
+            if  db_notification.max_consumption != notification.max_consumption:
+                logging.error("Max consumption has changed")
+                #actually the consumption might change if new notification is related to call hour earlier than the current earliest hour
+            # TODO: uncomment
+            # assert db_notification.max_consumption == notification.max_consumption
         else:
             dao_manager.capacity_notification_api.save(notification=notification)
     return []

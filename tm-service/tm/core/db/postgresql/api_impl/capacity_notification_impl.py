@@ -1,5 +1,7 @@
+import datetime
 from abc import abstractmethod
 from typing import List, Optional
+from zoneinfo import ZoneInfo
 
 from effi_onto_tools.db.postgresql.connection_wrapper import ConnectionWrapper
 
@@ -20,7 +22,10 @@ class NotificationAPIQueries(QueryObject):
     GET_MAX_TS = """SELECT max(ts)  FROM "${table_prefix}${table_name}" WHERE 
     COALESCE(asset_manager_uri = :asset_manager_uri ,TRUE) """
     GET_BY_TS = """SELECT ${projection}  FROM "${table_prefix}${table_name}" WHERE 
-    asset_manager_uri = :asset_manager_uri  AND "ts" = :max_ts"""
+    COALESCE(asset_manager_uri = :asset_manager_uri,TRUE) AND "ts" =:ts"""
+
+    FIND_BY_TS = """SELECT ${projection}  FROM "${table_prefix}${table_name}" WHERE 
+    COALESCE(asset_manager_uri = :asset_manager_uri,TRUE) AND "ts" >= :ts_from"""
 
     INSERT = """INSERT INTO "${table_prefix}${table_name}"
      ("asset_manager_uri", "flex_instruction_uri","flex_request_uri", "flex_profile_uri", "power_limit_uri", 
@@ -55,15 +60,19 @@ class NotificationAPIImpl(NotificationAPI):
             return conn.select(q=self.queries.SELECT, args={"asset_manager_uri": asset_manager_uri},
                                obj_type=CapacityNotification)
 
-    def get_recent(self, ) -> List[CapacityNotification]:
+    def get_recent(self, tz: ZoneInfo) -> List[CapacityNotification]:
         with ConnectionWrapper() as conn:
             max_ts = conn.get(q=self.queries.GET_MAX_TS, args={"asset_manager_uri": None})
             if max_ts is None:
                 return []
-            return conn.select(q=self.queries.GET_BY_TS, args={"asset_manager_uri": None, "max_ts": max_ts},
+            from ke_client.utils import time_utils
+            dt = time_utils.from_timestamp(ts_ms=max_ts.max)
+            dt = dt.replace(tzinfo=tz)
+            ts_from = time_utils.to_timestamp(datetime.datetime(year=dt.year, month=dt.month, day=dt.day, tzinfo=tz))
+            return conn.select(q=self.queries.FIND_BY_TS, args={"asset_manager_uri": None, "ts_from": ts_from},
                                obj_type=CapacityNotification)
 
     def get_by_ts(self, asset_manager_uri: str, ts: int) -> CapacityNotification:
         with ConnectionWrapper() as conn:
-            return conn.get(q=self.queries.GET_BY_TS, args={"asset_manager_uri": asset_manager_uri, "max_ts": ts},
+            return conn.get(q=self.queries.GET_BY_TS, args={"asset_manager_uri": asset_manager_uri, "ts": ts},
                             obj_type=CapacityNotification)

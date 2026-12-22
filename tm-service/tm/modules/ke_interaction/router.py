@@ -113,3 +113,4 @@ async def get_current_price_offer():
     from tm.modules.ke_interaction.service.capacity_market_service import process_flex_offers
     from tm.modules.ke_interaction.interactions.client import ki_client
     return [{**vars(o)} for o in process_flex_offers(offers=flex_offer,kb_id=ki_client.kb_id)]
+

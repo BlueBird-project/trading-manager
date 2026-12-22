@@ -90,13 +90,14 @@ def handle_request(bindings: List[KEFlexRequest]):
 
 
 def sample_data(ts_from: int, ts_to: int):
+    rng = random.Random(2137)
     hour_ms = 3600 * 1000
     i = 0
     ts = i * hour_ms + ts_from
     res = []
     while ts < ts_to + hour_ms:
         res.append({"timestamp": ts,
-                    "value": random.randrange(400, 1200)})
+                    "value": rng.randrange(400, 1200)})
 
         i += 1
         ts = i * hour_ms + ts_from

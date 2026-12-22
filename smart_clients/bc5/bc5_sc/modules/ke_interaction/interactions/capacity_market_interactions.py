@@ -43,7 +43,7 @@ def _on_notification(ki_id: str, bindings: List[KECapacityNotification]):
 
 
 @ki.ask("flex-demand")
-def _ask_flex_demand(ki_id: str, flex_instruction_uris: List[URIRef]):
+def _ask_flex_demand( flex_instruction_uris: List[URIRef]):
     return [KECapacityNotificationQuery(flex_instruction=flex_instruction_uri) for flex_instruction_uri in
             flex_instruction_uris]
 
@@ -156,6 +156,6 @@ def send_flexibility(kb_from: str, flex_value: float):
 
 def ask_flex_demand(flex_instruction_uris: List[URIRef]):
     resp: KIAskResponse = _ask_flex_demand(flex_instruction_uris=flex_instruction_uris)
-    print(f"Flex demand: {[ei for ei in resp.binding_set]}")
+    print(f"Response from ASK: {[ei for ei in resp.binding_set]}")
     ref_profile_dates: List[KECapacityNotification] = [KECapacityNotification(**b) for b in resp.binding_set]
     logging.info(f"current flex demand {ref_profile_dates}")

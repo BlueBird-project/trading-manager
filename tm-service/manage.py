@@ -8,8 +8,9 @@ if __name__ == "__main__":
     ###
     tm.init_args()
     from effi_onto_tools import utils
-    from tm.core import   app_settings
+    from tm.core import app_settings
     from tm.core.service import settings as service_settings
+
     utils.ENV_FILE = tm.app_args.env_path
     tm.set_logging()
     logging.info(f"START {service_settings.name}")
@@ -57,13 +58,13 @@ if __name__ == "__main__":
         # from main.modules.tge_api.admin_router import router as admin_router
         from fastapi import FastAPI
 
-        app = FastAPI(docs_url="/api",
+        app = FastAPI(docs_url="/api", title="TM service",
                       openapi_url="/openapi.json", redoc_url="/redoc")
         app.include_router(router=tm_router, prefix="/api")
         app.include_router(router=ki_router, prefix="/ki")
         app.include_router(router=dt_router, prefix="/dt")
 
-        healthcheck_app = FastAPI(docs_url="/docs",
+        healthcheck_app = FastAPI(docs_url="/docs", title="TM service",
                                   openapi_url="/openapi.json", redoc_url="/redoc")
 
         healthcheck_app.include_router(router=healthcheck_router, prefix="")

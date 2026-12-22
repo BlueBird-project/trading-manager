@@ -63,7 +63,7 @@ class NotificationAPIImpl(NotificationAPI):
     def get_recent(self, tz: ZoneInfo) -> List[CapacityNotification]:
         with ConnectionWrapper() as conn:
             max_ts = conn.get(q=self.queries.GET_MAX_TS, args={"asset_manager_uri": None})
-            if max_ts is None:
+            if max_ts is None or max_ts.max is None:
                 return []
             from ke_client.utils import time_utils
             dt = time_utils.from_timestamp(ts_ms=max_ts.max)

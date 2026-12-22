@@ -34,7 +34,8 @@ def get_tm_info(q: List[TMInfoRequest], kb_id: str):
 def get_tm_offer_info(bindings: List[TMMarketOfferInfoRequest], kb_id: str) -> List[TMMarketOfferInfoBindings]:
     from tm.core.db.postgresql import dao_manager
     result: List[TMMarketOfferInfoBindings] = []
-    for b in bindings:
+    for b in [b for b in bindings if TMCommandURI.check_prefix(b.command_uri, prefix=kb_id)]:
+
         command_uri = TMCommandURI.parse(b.command_uri, prefix=kb_id)
         market = dao_manager.market_api.get_market_by_id(market_id=command_uri.market_id)
         if market is not None:

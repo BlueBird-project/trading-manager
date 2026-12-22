@@ -24,9 +24,10 @@ setuptools==80.10.2
 effi_onto_tools==0.19.16
 ###########################
 
-git+https://github.com/BlueBird-project/ke-pyclient.git@dev
+#git+https://github.com/BlueBird-project/ke-pyclient.git@dev
+git+https://github.com/BlueBird-project/ke-pyclient.git@v0.32.12
 git+https://github.com/BlueBird-project/UBFlex.git@pyubflex_0.5#subdirectory=ontology/PyUBFlex
-ke_client==0.32.11
+ke_client==0.32.12
 ubflex==0.5
 
 holidays~=0.106
